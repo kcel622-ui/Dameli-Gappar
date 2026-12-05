@@ -145,6 +145,25 @@ textarea{resize:vertical;min-height:70px}input[type=date]{color-scheme:dark}
 .bx .btn{width:100%;justify-content:space-between}
 .ok{text-align:center;padding:20px 0}.ok p{color:var(--mut);font-size:14px;margin-bottom:26px}
 [hidden]{display:none!important}
+/* calendar */
+.lbl{font-size:11px;letter-spacing:1.5px;color:var(--mut);text-transform:uppercase;margin-bottom:8px}
+.cal{border:1px solid var(--field-b);background:var(--field);padding:12px;margin-bottom:12px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:400 21px/1 var(--serif)}.ch span::first-letter{text-transform:uppercase}
+.ch button{width:36px;height:36px;color:var(--gold);font-size:18px}.ch button:disabled{color:#4a4538;cursor:default}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cg span{font-size:10px;color:var(--mut);padding:4px 0}
+.cg button,.ts button{border:1px solid transparent;transition:background .25s,border-color .25s,color .25s}
+.cg button{aspect-ratio:1;font-size:13px}
+.ts{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-bottom:18px}
+.ts button{padding:9px 0;font-size:13px;border-color:var(--field-b);background:var(--field)}
+.ts p{grid-column:1/-1;font-size:12px;color:var(--mut)}
+.cg button:hover:not(:disabled),.ts button:hover:not(:disabled){border-color:var(--gold)}
+.cg button.sel,.ts button.sel{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.cg button:disabled,.ts button:disabled{color:#5a564c;background:#23211b;cursor:not-allowed}
+.ts button:disabled{text-decoration:line-through}
+.cg i{aspect-ratio:1}
+.it{border-top:1px solid var(--line);padding:16px 0;text-align:left}.it b{display:block;font:400 22px/1.2 var(--serif)}.it span{font-size:13px;color:var(--mut)}.it .btn{margin-top:12px;padding:12px 20px}
+#mgl{margin-bottom:18px}
 /* reveal */
 .rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}

@@ -15,7 +15,7 @@
 <body>
 <header id="hd"><div class="w nav">
   <a class="logo" href="#top" aria-label="DAMELI GAPPAR"><b>DAMELI GAPPAR</b><small>Эстетика взгляда</small></a>
-  <nav class="menu" id="mn"><a href="#services">Услуги и цены</a><a href="#master">Мастер</a><a href="#faq">Вопросы</a><a href="#booking" class="mo" style="display:none">Записаться</a></nav>
+  <nav class="menu" id="mn"><a href="#services">Услуги и цены</a><a href="#master">Мастер</a><a href="#faq">Вопросы</a><a href="#" id="myLink" hidden>Моя запись</a><a href="#booking" class="mo" style="display:none">Записаться</a></nav>
   <button class="btn" data-book>Записаться <i>↗</i></button>
   <button class="burger" id="bg" aria-label="Меню"><span></span><span></span></button>
 </div></header>
@@ -104,12 +104,13 @@
       <label>Ваше имя<input name="name" autocomplete="name" required></label>
       <label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___ __ __" required></label>
       <label id="ls">Процедура<select name="service"></select></label>
-      <div class="g2" id="lt"><label>Дата<input name="date" type="date"></label><label>Время<input name="time" type="time"></label></div>
+      <div id="lt"><p class="lbl">Дата и время</p><div class="cal" id="cal"></div><div class="ts" id="ts"></div></div>
       <label>Комментарий<textarea name="msg" id="msg"></textarea></label>
       <p class="err" id="er" role="alert"></p>
       <button class="btn f" type="submit" id="sb">Отправить заявку <i>↗</i></button>
     </form>
-    <div class="ok" id="ok" hidden><p class="eyebrow">Заявка отправлена</p><h3 id="okt">Спасибо!</h3><p id="okp">Мастер свяжется с вами в ближайшее время.</p><a class="btn f" id="wa" href="#" target="_blank" rel="noopener" style="display:flex;margin-bottom:12px">Отправить мастеру в WhatsApp <i>↗</i></a><button class="btn" id="oc">Закрыть <i>↗</i></button></div>
+    <div class="ok" id="ok" hidden><p class="eyebrow">Заявка отправлена</p><h3 id="okt">Спасибо!</h3><p id="okp">Мастер свяжется с вами в ближайшее время.</p><a class="btn f" id="wa" href="#" target="_blank" rel="noopener" style="display:flex;margin-bottom:12px">Отправить мастеру в WhatsApp <i>↗</i></a><button class="btn o" id="cx" style="margin-bottom:12px">Моя запись / отмена <i>↗</i></button><button class="btn" id="oc">Закрыть <i>↗</i></button></div>
+    <div class="ok" id="mg" hidden><p class="eyebrow">Моя запись</p><h3 id="mgt">Ваши записи</h3><div id="mgl"></div><p class="err" id="mge" role="alert"></p><button class="btn" id="mgc">Закрыть <i>↗</i></button></div>
   </div>
 </div>
 
