@@ -9,7 +9,7 @@
 <meta name="description" content="Наращивание ресниц, которое подчёркивает характер. Деликатно, невесомо, именно о вас.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Cormorant+SC&family=Inter:wght@400&display=swap&subset=cyrillic" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Cormorant+SC&family=Inter:wght@400&family=Forum&family=Marck+Script&family=Montserrat:wght@500;600&display=swap&subset=cyrillic" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -100,11 +100,11 @@
   <div class="bx">
     <button class="x" id="mx" aria-label="Закрыть">×</button>
     <form id="fm" novalidate>
-      <p class="eyebrow" id="me">Запись</p><h3 id="mt">Подчеркнуть свой взгляд</h3>
+      <p class="eyebrow" id="me">Запись</p><h3 id="mt" class="mt"></h3>
+      <div id="lt"><div class="nx" id="nx"></div><div class="cal" id="cal"></div><div class="ts" id="ts"></div></div>
       <label>Ваше имя<input name="name" autocomplete="name" required></label>
       <label>Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 ___ ___ __ __" required></label>
       <label id="ls">Процедура<select name="service"></select></label>
-      <div id="lt"><p class="lbl">Дата и время</p><div class="cal" id="cal"></div><div class="ts" id="ts"></div></div>
       <label>Комментарий<textarea name="msg" id="msg"></textarea></label>
       <p class="err" id="er" role="alert"></p>
       <button class="btn f" type="submit" id="sb">Отправить заявку <i>↗</i></button>

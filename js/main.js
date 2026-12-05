@@ -10,7 +10,7 @@ setImg("#imgHero",IMG.hero);setImg("#imgMaster",IMG.master);
 var rows=$("#rows"),sel=$("select[name=service]");
 S.forEach(function(s,i){
   var b=document.createElement("button");b.className="row";b.type="button";b.dataset.i=i;
-  b.innerHTML="<span></span><em></em>";$("span",b).textContent=s[0];$("em",b).textContent=s[1];rows.appendChild(b);
+  b.innerHTML="<u></u><span></span><b></b><em></em><i>↗</i>";$("u",b).textContent=("0"+(i+1)).slice(-2);$("span",b).textContent=s[0];$("em",b).innerHTML=s[1]+"<small>₸</small>";rows.appendChild(b);
   var o=document.createElement("option");o.value=s[0];o.textContent=s[0]+" — "+s[1];sel.appendChild(o);
 });
 var o0=document.createElement("option");o0.value="Консультация";o0.textContent="Пока не знаю — нужна консультация";sel.insertBefore(o0,sel.firstChild);
@@ -30,10 +30,10 @@ $$(".q button").forEach(function(b){b.addEventListener("click",function(){
 var md=$("#md"),fm=$("#fm"),mode="b",last=null;
 function openM(m,svc){
   mode=m;last=document.activeElement;show("fm");fm.reset();pick={d:"",t:""};$("#er").textContent="";
-  var q=m==="q";$("#me").textContent=q?"Вопрос мастеру":"Запись";$("#mt").textContent=q?"Задать вопрос":"Подчеркнуть свой взгляд";
-  $("#ls").hidden=q;$("#lt").hidden=q;if(!q){cal=new Date();cal.setDate(1);renderCal();loadBooked().then(renderCal)}$("#msg").required=q;
+  var q=m==="q";$("#me").textContent=q?"Вопрос мастеру":"Запись";var mt=$("#mt");if(q){mt.className="mt plain";mt.textContent="Задать вопрос"}else{mt.className="mt";mt.innerHTML='<span class="a">Свободные</span><span class="b">окошки</span>'}
+  $("#ls").hidden=q;$("#lt").hidden=q;if(!q){var t=today();cal=new Date(+t.slice(0,4),+t.slice(5,7)-1,1);renderCal();loadBooked().then(renderCal)}$("#msg").required=q;
   if(svc)sel.value=svc;
-  md.classList.add("on");document.body.style.overflow="hidden";setTimeout(function(){$("input[name=name]").focus()},350);
+  md.classList.add("on");document.body.style.overflow="hidden";if(innerWidth>820)setTimeout(function(){$("input[name=name]").focus()},350);
 }
 function closeM(){md.classList.remove("on");document.body.style.overflow="";if(last&&last.focus)last.focus()}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-book]");if(t){e.preventDefault();hd.classList.remove("open");openM(t.dataset.book||"b")}});
@@ -43,7 +43,7 @@ var ph=$("input[name=phone]");
 ph.addEventListener("input",function(){var d=ph.value.replace(/\D/g,"");if(d[0]==="8")d="7"+d.slice(1);if(d&&d[0]!=="7")d="7"+d;d=d.slice(0,11);
   var r=d?"+7":"";if(d.length>1)r+=" "+d.slice(1,4);if(d.length>4)r+=" "+d.slice(4,7);if(d.length>7)r+=" "+d.slice(7,9);if(d.length>9)r+=" "+d.slice(9,11);ph.value=r});
 // ---- расписание, занятые слоты, «Моя запись» ----
-var SLOTS=["10:00","12:00","14:00","16:00","18:00"],AHEAD=90,TZ=5; // должно совпадать с api/_config.js
+var SLOTS=["10:30","13:00","15:00","17:00"],OFF=[0,6],AHEAD=90,TZ=5; // должно совпадать с api/_config.js (OFF: 0 = вс, 6 = сб)
 var booked={},pick={d:"",t:""},cal=new Date(),mine=[];
 var pad=function(n){return("0"+n).slice(-2)},iso=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 var fmtD=function(d){return d.split("-").reverse().join(".")};
@@ -53,24 +53,34 @@ function isoPlus(n){return new Date(nowA().getTime()+n*864e5).toISOString().slic
 function readMine(){var a=[];try{a=JSON.parse(localStorage.getItem("dg_my")||"[]")}catch(e){}return a.filter(function(m){return m.d>=today()})}
 function writeMine(a){mine=a;try{localStorage.setItem("dg_my",JSON.stringify(a))}catch(e){}$("#myLink").hidden=!a.length}
 writeMine(readMine());
-function taken(d,t){if(booked[d+"T"+t])return true;return d===today()&&+t.slice(0,2)<=nowA().getUTCHours()}
-function dayFree(d){return d>=today()&&d<=isoPlus(AHEAD)&&SLOTS.some(function(t){return!taken(d,t)})}
+function isOff(d){return OFF.indexOf(new Date(d+"T00:00:00Z").getUTCDay())>-1}
+function mins(t){return+t.slice(0,2)*60+ +t.slice(3,5)}
+function taken(d,t){if(booked[d+"T"+t])return true;var n=nowA();return d===today()&&mins(t)<=n.getUTCHours()*60+n.getUTCMinutes()}
+function dayFree(d){return!isOff(d)&&d>=today()&&d<=isoPlus(AHEAD)&&SLOTS.some(function(t){return!taken(d,t)})}
 function loadBooked(){booked={};readMine().forEach(function(m){if(m.local)booked[m.d+"T"+m.t]=1});
   return fetch("/api/slots").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){(j.booked||[]).forEach(function(k){booked[k]=1})}).catch(function(){})}
 function renderCal(){
-  var y=cal.getFullYear(),m=cal.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),t0=today();
-  var cur=new Date(+t0.slice(0,4),+t0.slice(5,7)-1,1),lim=new Date(+isoPlus(AHEAD).slice(0,4),+isoPlus(AHEAD).slice(5,7)-1,1);
-  var s='<div class="ch"><button type="button" data-m="-1" aria-label="Назад"'+(cal<=cur?" disabled":"")+'>←</button><span>'+new Intl.DateTimeFormat("ru",{month:"long",year:"numeric"}).format(cal)+'</span><button type="button" data-m="1" aria-label="Вперёд"'+(cal>=lim?" disabled":"")+'>→</button></div><div class="cg">';
-  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(function(w){s+="<span>"+w+"</span>"});
+  var y=cal.getFullYear(),m=cal.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),t0=today(),a=isoPlus(AHEAD);
+  var cur=new Date(+t0.slice(0,4),+t0.slice(5,7)-1,1),lim=new Date(+a.slice(0,4),+a.slice(5,7)-1,1);
+  var mn=new Intl.DateTimeFormat("ru",{month:"long"}).format(cal);mn=mn.charAt(0).toUpperCase()+mn.slice(1);
+  var s='<div class="ch"><button type="button" data-m="-1" aria-label="Предыдущий месяц"'+(cal<=cur?" disabled":"")+'>‹</button><button type="button" data-m="1" aria-label="Следующий месяц"'+(cal>=lim?" disabled":"")+'>›</button><span class="mo">'+mn+'<small>'+y+'</small></span></div><div class="cg">';
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(function(w,i){s+="<span"+(OFF.indexOf((i+1)%7)>-1?' class="we"':"")+">"+w+"</span>"});
   for(var i=0;i<first;i++)s+="<i></i>";
-  for(var d=1;d<=n;d++){var k=y+"-"+pad(m+1)+"-"+pad(d);s+='<button type="button" data-d="'+k+'"'+(dayFree(k)?"":" disabled")+(k===pick.d?' class="sel"':"")+(dayFree(k)?"":' title="Нет свободного времени"')+">"+d+"</button>"}
-  $("#cal").innerHTML=s+"</div>";
-  var ts=pick.d?SLOTS.map(function(t){var x=taken(pick.d,t);return'<button type="button" data-t="'+t+'"'+(x?' disabled title="Занято"':"")+(t===pick.t?' class="sel"':"")+">"+t+"</button>"}).join(""):"<p>Сначала выберите дату</p>";
-  $("#ts").innerHTML=ts;
+  for(var d=1;d<=n;d++){var k=y+"-"+pad(m+1)+"-"+pad(d),fr=dayFree(k),wk=isOff(k);s+='<button type="button" data-d="'+k+'"'+(fr?"":' disabled title="'+(wk?"Выходной":"Нет свободного времени")+'"')+(wk?' class="wk"':k===pick.d?' class="sel"':"")+">"+d+"</button>"}
+  $("#cal").innerHTML=s+'</div><p class="cf"><span>свободные даты</span><em>выходные: сб, вс</em></p>';
+  $("#ts").innerHTML=pick.d?SLOTS.map(function(t){var x=taken(pick.d,t);return'<button type="button" data-t="'+t+'"'+(x?' disabled title="Занято"':"")+(t===pick.t?' class="sel"':"")+">"+t+"</button>"}).join(""):"<p>Выберите дату в календаре или ближайшее окошко</p>";
+  renderNx();
+}
+function renderNx(){
+  var h="",c=0;
+  for(var i=0;i<=AHEAD&&c<4;i++){var k=isoPlus(i);if(isOff(k))continue;var fr=SLOTS.filter(function(t){return!taken(k,t)});if(!fr.length)continue;c++;
+    h+='<div class="nr"><span class="nd">'+k.slice(8)+"."+k.slice(5,7)+'</span><span class="nt">'+fr.map(function(t){return'<button type="button" data-nd="'+k+'" data-t="'+t+'"'+(k===pick.d&&t===pick.t?' class="sel"':"")+">"+t+"</button>"}).join("")+"</span></div>"}
+  $("#nx").innerHTML=h;
 }
 $("#lt").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.m){cal=new Date(cal.getFullYear(),cal.getMonth()+ +b.dataset.m,1)}
+  else if(b.dataset.nd){pick={d:b.dataset.nd,t:b.dataset.t};cal=new Date(+pick.d.slice(0,4),+pick.d.slice(5,7)-1,1)}
   else if(b.dataset.d){pick={d:b.dataset.d,t:""}}
   else if(b.dataset.t){pick.t=b.dataset.t}
   renderCal();

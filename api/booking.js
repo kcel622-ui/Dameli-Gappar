@@ -1,7 +1,7 @@
 // POST /api/booking — создать запись/вопрос;  DELETE /api/booking?id=&token= — отменить запись
 const crypto = require("crypto");
 const { cmd } = require("./_store");
-const { SLOTS, DAYS_AHEAD, TZ_OFFSET_H } = require("./_config");
+const { SLOTS, OFF_DAYS, DAYS_AHEAD, TZ_OFFSET_H } = require("./_config");
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 const fmt = (d) => d.split("-").reverse().join(".");
 
@@ -37,8 +37,11 @@ module.exports = async (req, res) => {
     if (rec.type === "booking") {
       const now = new Date(Date.now() + TZ_OFFSET_H * 36e5), today = now.toISOString().slice(0, 10);
       const last = new Date(now.getTime() + DAYS_AHEAD * 864e5).toISOString().slice(0, 10);
-      const past = rec.date === today && +rec.time.slice(0, 2) <= now.getUTCHours();
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(rec.date) || rec.date < today || rec.date > last || !SLOTS.includes(rec.time) || past)
+      const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+      const past = rec.date === today && mins(rec.time) <= now.getUTCHours() * 60 + now.getUTCMinutes();
+      const dt = new Date(rec.date + "T00:00:00Z");
+      const off = isNaN(dt) || dt.toISOString().slice(0, 10) !== rec.date || OFF_DAYS.includes(dt.getUTCDay());
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(rec.date) || rec.date < today || rec.date > last || !SLOTS.includes(rec.time) || past || off)
         return res.status(400).json({ ok: false, error: "bad_slot" });
       rec.id = crypto.randomBytes(6).toString("hex"); rec.token = crypto.randomBytes(16).toString("hex");
       // HSETNX атомарно: если слот уже занят — вернёт 0
