@@ -1,0 +1,12 @@
+{
+  "name": "dameli-gappar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сайт студии наращивания ресниц DAMELI GAPPAR",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "npx --yes serve -l 3000 .",
+    "deploy": "vercel --prod"
+  },
+  "engines": { "node": ">=18" }
+}
