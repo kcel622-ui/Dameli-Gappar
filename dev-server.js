@@ -6,8 +6,9 @@ http.createServer((req, res) => {
   req.on("data", (c) => (body += c));
   req.on("end", () => {
     if (u.pathname.startsWith("/api/")) {
-      let h; try { h = require("./api/" + u.pathname.slice(5).replace(/[^a-z]/g, "") + ".js"); } catch (e) { res.statusCode = 404; return res.end(); }
-      req.query = Object.fromEntries(u.searchParams); try { req.body = body ? JSON.parse(body) : {}; } catch (e) { req.body = {}; }
+      const gm = u.pathname.match(/^\/api\/google\/([a-z]+)$/); let h;
+      try { h = gm ? require("./api/google/[action].js") : require("./api/" + u.pathname.slice(5).replace(/[^a-z]/g, "") + ".js"); } catch (e) { res.statusCode = 404; return res.end(); }
+      req.query = Object.fromEntries(u.searchParams); if (gm) req.query.action = gm[1]; try { req.body = body ? JSON.parse(body) : {}; } catch (e) { req.body = {}; }
       res.status = (c) => { res.statusCode = c; return res; };
       res.json = (o) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
       return h(req, res);

@@ -11,6 +11,7 @@ const details = (r) => [`Имя: ${r.name}`, `Телефон: ${fmtPhone(r.phone
 const messages = {
   booked: (r) => ["✅ Новая запись — DAMELI GAPPAR", "", ...details(r), ...(r.message ? ["", "Комментарий: " + r.message] : [])].join("\n"),
   cancelled: (r) => ["❌ Запись отменена — DAMELI GAPPAR", "", ...details(r), "", "Клиент отменил запись на сайте."].join("\n"),
+  rescheduled: (r) => ["🔁 Запись перенесена — DAMELI GAPPAR", "", `Имя: ${r.name}`, `Телефон: ${fmtPhone(r.phone)}`, `Услуга: ${r.service}`, "", `Было: ${fmtDate(r.prev.date)} ${r.prev.time}`, `Стало: ${fmtDate(r.date)} ${r.time}`].join("\n"),
   question: (r) => ["💬 Вопрос с сайта — DAMELI GAPPAR", "", `Имя: ${r.name}`, `Телефон: ${fmtPhone(r.phone)}`, "", "Вопрос: " + r.message].join("\n"),
 };
 
@@ -58,4 +59,6 @@ async function notify(kind, rec) {
   const [tg] = await Promise.all([telegram(text), whatsapp(text)]);
   return tg;
 }
-module.exports = { notify, messages };
+// Произвольное служебное сообщение (например, «календарь отключился»).
+async function sendText(text) { return (await Promise.all([telegram(text), whatsapp(text)]))[0]; }
+module.exports = { notify, messages, sendText };

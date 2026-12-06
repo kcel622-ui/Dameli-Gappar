@@ -46,8 +46,9 @@ const tgCalls=()=>calls.filter(c=>c.u.includes("api.telegram.org"));
  ok([c1,c2,c3].every(x=>x.s===200)&&tgCalls().length===1,"6. три одновременные отмены -> ровно 1 уведомление");
  const ct=tgCalls()[0].b.text;console.log("---\n"+ct+"\n---");
  ok(ct.includes("отменена")&&["Айгерим","+7 700 123 45 67","Объём 3D",D[0].split("-").reverse().join("."),"13:00"].every(s=>ct.includes(s)),"   в тексте отмены все 5 полей");
- // 7 повторная отмена
- calls=[];r=await del(b1.id,b1.token);ok(r.s===403&&tgCalls().length===0,"7. повторная отмена -> без уведомления");
+ // 7 повторная отмена: запись остаётся в базе со статусом cancelled, второго уведомления нет
+ calls=[];r=await del(b1.id,b1.token);ok(r.s===200&&r.o.already&&tgCalls().length===0,"7. повторная отмена -> без уведомления");
+ const kept=JSON.parse(await orig(["HGET","bookings",b1.id]));ok(kept.status==="cancelled"&&kept.name==="Айгерим","   запись сохранена в базе со статусом cancelled (история не удаляется)");
  // слот освободился
  calls=[];r=await post(B(D[0],"13:00"));ok(r.s===200,"   после отмены слот снова свободен");await del(r.o.id,r.o.token);
  // 8 Telegram 403

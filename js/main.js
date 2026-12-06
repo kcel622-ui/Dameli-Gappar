@@ -30,10 +30,10 @@ $$(".q button").forEach(function(b){b.addEventListener("click",function(){
 var md=$("#md"),fm=$("#fm"),mode="b",last=null;
 function openM(m,svc){
   mode=m;last=document.activeElement;show("fm");fm.reset();pick={d:"",t:""};$("#er").textContent="";
-  var q=m==="q";$("#me").textContent=q?"Вопрос мастеру":"Запись";var mt=$("#mt");if(q){mt.className="mt plain";mt.textContent="Задать вопрос"}else{mt.className="mt";mt.innerHTML='<span class="a">Свободные</span><span class="b">окошки</span>'}
-  $("#ls").hidden=q;$("#lt").hidden=q;if(!q){var t=today();cal=new Date(+t.slice(0,4),+t.slice(5,7)-1,1);renderCal();loadBooked().then(renderCal)}$("#msg").required=q;
+  var q=m==="q",r=m==="r";$("#me").textContent=q?"Вопрос мастеру":r?"Перенос записи":"Запись";var mt=$("#mt");if(q||r){mt.className="mt plain";mt.textContent=q?"Задать вопрос":"Новое время записи"}else{mt.className="mt";mt.innerHTML='<span class="a">Свободные</span><span class="b">окошки</span>'}
+  $("#ls").hidden=q;$("#lt").hidden=q;if(!q){var t=today();cal=new Date(+t.slice(0,4),+t.slice(5,7)-1,1);renderCal();loadBooked().then(renderCal)}$("#msg").required=q;$("#fields").hidden=r;$("#sb").firstChild.nodeValue=r?"Перенести запись ":"Отправить заявку ";
   if(svc)sel.value=svc;
-  md.classList.add("on");document.body.style.overflow="hidden";if(innerWidth>820)setTimeout(function(){$("input[name=name]").focus()},350);
+  md.classList.add("on");document.body.style.overflow="hidden";if(innerWidth>820&&!r)setTimeout(function(){$("input[name=name]").focus()},350);
 }
 function closeM(){md.classList.remove("on");document.body.style.overflow="";if(last&&last.focus)last.focus()}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-book]");if(t){e.preventDefault();hd.classList.remove("open");openM(t.dataset.book||"b")}});
@@ -86,14 +86,15 @@ $("#lt").addEventListener("click",function(e){
   renderCal();
 });
 function show(v){["fm","ok","mg"].forEach(function(id){$("#"+id).hidden=id!==v})}
+var resM=null;
 function openMg(){last=document.activeElement;$("#mge").textContent="";renderMg();show("mg");md.classList.add("on");document.body.style.overflow="hidden"}
 function renderMg(){
   var box=$("#mgl");box.innerHTML="";
   if(!mine.length){box.innerHTML='<p style="color:var(--mut);font-size:14px">Активных записей нет.</p>';return}
   mine.forEach(function(m){
-    var d=document.createElement("div");d.className="it";d.innerHTML="<b></b><span></span><button class=\"btn o\" type=\"button\">Отменить запись <i>×</i></button>";
+    var d=document.createElement("div");d.className="it";d.innerHTML="<b></b><span></span><button class=\"btn mv\" type=\"button\">Перенести запись <i>↗</i></button><button class=\"btn o cn\" type=\"button\">Отменить запись <i>×</i></button>";
     $("b",d).textContent=m.service;$("span",d).textContent=fmtD(m.d)+", "+m.t;
-    var bt=$("button",d),armed=false;
+    var bt=$(".cn",d),armed=false;$(".mv",d).addEventListener("click",function(){resM=m;openM("r")});
     bt.addEventListener("click",function(){
       if(!armed){armed=true;bt.firstChild.nodeValue="Подтвердить отмену ";return}
       bt.disabled=true;cancelBk(m).then(function(ok){if(ok){writeMine(mine.filter(function(x){return x.id!==m.id}));renderMg();$("#mge").textContent="Запись отменена, время снова доступно."}else{bt.disabled=false;armed=false;bt.firstChild.nodeValue="Отменить запись ";$("#mge").textContent="Не удалось отменить. Попробуйте ещё раз."}});
@@ -111,8 +112,22 @@ function save(rec){
     .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(r.status===409)return{s:"taken"};if(!r.ok)throw 0;return{s:"ok",id:j.id,token:j.token}})})
     .catch(function(){return{s:"local",id:"l"+Date.now().toString(36)}});
 }
+function resched(er){
+  if(!pick.d||!pick.t){er.textContent="Выберите новую дату и время.";return}
+  var m=resM;if(!m)return;er.textContent="";var sb=$("#sb");sb.disabled=true;
+  function done(){m.d=pick.d;m.t=pick.t;writeMine(mine.slice());sb.disabled=false;show("ok");$("#cx").hidden=false;$("#wa").hidden=true;
+    $("#okt").textContent="Запись перенесена";$("#okp").textContent="Новое время: "+fmtD(m.d)+", "+m.t+". Мастер получил уведомление."}
+  if(m.local){done();return}
+  fetch("/api/booking?id="+encodeURIComponent(m.id)+"&token="+encodeURIComponent(m.token),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({date:pick.d,time:pick.t})})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+      if(r.ok){done();return}sb.disabled=false;
+      if(r.status===409&&j.error==="taken"){er.textContent="Это время только что заняли. Выберите другое.";pick.t="";loadBooked().then(renderCal);return}
+      if(r.status===409||r.status===403){er.textContent="Запись не найдена или уже отменена.";writeMine(mine.filter(function(x){return x.id!==m.id}));return}
+      er.textContent="Не удалось перенести запись. Попробуйте ещё раз."})})
+    .catch(function(){sb.disabled=false;er.textContent="Нет связи с сервером. Попробуйте ещё раз."});
+}
 fm.addEventListener("submit",function(e){
-  e.preventDefault();var f=new FormData(fm),n=(f.get("name")||"").trim(),p=(f.get("phone")||"").replace(/\D/g,""),er=$("#er");
+  e.preventDefault();if(mode==="r"){resched($("#er"));return}var f=new FormData(fm),n=(f.get("name")||"").trim(),p=(f.get("phone")||"").replace(/\D/g,""),er=$("#er");
   if(n.length<2){er.textContent="Пожалуйста, укажите имя.";return}
   if(p.length<11){er.textContent="Введите телефон полностью.";return}
   if(mode==="q"&&!(f.get("msg")||"").trim()){er.textContent="Напишите ваш вопрос.";return}
@@ -123,7 +138,7 @@ fm.addEventListener("submit",function(e){
     sb.disabled=false;
     if(r.s==="taken"){er.textContent="Это время только что заняли. Выберите другое.";pick.t="";loadBooked().then(renderCal);return}
     if(mode!=="q"){writeMine(mine.concat([{id:r.id,token:r.token||"",d:rec.date,t:rec.time,service:rec.service,local:r.s==="local"}]))}
-    show("ok");$("#cx").hidden=mode==="q";
+    show("ok");$("#cx").hidden=mode==="q";$("#wa").hidden=false;
     $("#okt").textContent="Спасибо, "+n+"!";
     $("#okp").textContent="Заявка сохранена. Чтобы мастер увидел её сразу, отправьте её в WhatsApp — текст уже готов.";
     var L=[mode==="q"?"Вопрос с сайта DAMELI GAPPAR":"Новая запись на сайте DAMELI GAPPAR","Имя: "+rec.name,"Телефон: "+rec.phone];
