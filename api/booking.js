@@ -28,9 +28,28 @@ module.exports = async (req, res) => {
       const f = await load(req); if (!f) return res.status(403).json({ ok: false, error: "forbidden" });
       const { b, raw } = f;
       if (b.status === "cancelled") return res.status(200).json({ ok: true, already: true });
-      // Атомарно «занимаем» отмену: только один из параллельных запросов получит 1 — значит, и уведомление/синхронизация будут одни.
-      if (!(await cmd(["HSETNX", "cancelled", b.id, new Date().toISOString()]))) return res.status(200).json({ ok: true, already: true });
-      const unclaim = () => cmd(["HDEL", "cancelled", b.id]).catch(() => {});
+      // Атомарная блокировка защищает от повторных уведомлений. Если прежний процесс
+      // аварийно завершился, старую блокировку можно безопасно восстановить через 30 секунд.
+      const lockKey = b.id;
+      let claimed = await cmd(["HSETNX", "cancelled", lockKey, new Date().toISOString()]);
+      if (!claimed) {
+        const lockAt = await cmd(["HGET", "cancelled", lockKey]);
+        const lockTime = Date.parse(lockAt || "");
+        if (Number.isFinite(lockTime) && Date.now() - lockTime > 30000) {
+          await cmd(["HDEL", "cancelled", lockKey]);
+          claimed = await cmd(["HSETNX", "cancelled", lockKey, new Date().toISOString()]);
+        }
+        if (!claimed) {
+          // Параллельный запрос ждёт завершения первого, а не сообщает ложный успех.
+          for (let wait = 0; wait < 6; wait++) {
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            const latest = await cmd(["HGET", "bookings", b.id]);
+            if (latest && JSON.parse(latest).status === "cancelled") return res.status(200).json({ ok: true, already: true });
+          }
+          return res.status(503).json({ ok: false, error: "cancellation_in_progress" });
+        }
+      }
+      const unclaim = () => cmd(["HDEL", "cancelled", lockKey]).catch(() => {});
       b.status = "cancelled"; b.cancelledAt = new Date().toISOString();
       try { await save(b); } catch (e) { await unclaim(); throw e; }
       try { await freeSlot(b.date + "T" + b.time, b.id); }

@@ -238,3 +238,36 @@ h1{font-size:clamp(46px,14vw,72px)}.btn{padding:15px 20px;gap:20px}
 footer .w{flex-direction:column;height:auto;padding-top:36px;padding-bottom:36px;align-items:flex-start;gap:16px}
 .bx{padding:36px 22px 28px}.bx h3{font-size:32px}.g2{grid-template-columns:1fr;gap:0}}
 @media(max-width:820px){.nr{flex-direction:column;gap:6px}.nd{width:auto;font-size:24px}.nt{gap:6px 13px}.nt button{font-size:21px}.cal{margin-left:4px;margin-right:4px}}
+
+/* Адаптация узких экранов: сохраняем исходную визуальную систему, предотвращаем переполнение. */
+@media (max-width: 600px) {
+  .w { padding-left: 16px; padding-right: 16px; }
+  .price .w { gap: 30px; }
+  .pr { width: 100%; padding: 24px 14px 10px; min-width: 0; }
+  .th { display: flex; justify-content: space-between; gap: 8px; padding: 0 4px 14px; font-size: 9px; letter-spacing: .08em; }
+  .row { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 16px 4px; min-width: 0; }
+  .row span { min-width: 0; max-width: none; white-space: normal; overflow-wrap: anywhere; font-size: clamp(18px,5.2vw,24px); }
+  .row b { display: none; }
+  .row em { font-size: clamp(20px,5.6vw,26px); letter-spacing: 0; }
+  .row i { display: none; }
+  .bx { width: calc(100vw - 24px); max-width: 580px; max-height: calc(100dvh - 24px); overflow-y: auto; overflow-x: hidden; padding: 34px 18px 24px; }
+  .cal { margin: 48px 0 24px; padding: 14px 10px; }
+  .cg button { min-width: 0; }
+  .nr { min-width: 0; }
+  .nt { min-width: 0; }
+  .nt button, .ts button { font-size: 19px; }
+  .bx .btn { max-width: 100%; white-space: normal; }
+  body .adm { padding: 30px 16px 60px; }
+  .adm .card { padding: 20px 16px; }
+  .adm .btns { flex-direction: column; align-items: stretch; }
+  .adm .btns .btn { justify-content: space-between; white-space: normal; }
+}
+@media (max-width: 380px) {
+  .logo b { font-size: 20px; }
+  h1 { font-size: clamp(42px,13vw,54px); }
+  .row { grid-template-columns: 18px minmax(0,1fr) auto; gap: 6px; }
+  .row span { font-size: 18px; }
+  .row em { font-size: 19px; }
+  .cg span { letter-spacing: 0; }
+  .cal { padding-left: 6px; padding-right: 6px; }
+}

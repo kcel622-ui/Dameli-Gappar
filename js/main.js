@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 // Фото из макета: img/hero.jpg (670×760) и img/master.jpg (500×548).
-var IMG={hero:"img/hero.jpg",master:"img/master.jpg"};
+var IMG={hero:"img/hero-v2.jpg",master:"img/master.jpg"};
 var S=[["Классическое наращивание","13 000"],["Объём 2D","14 000"],["Объём 3D","15 000"],["Объём 4D","16 000"],["Объём 5D","17 000"],["LED","20 000"],["Mega volume","20 000"],["Чужое снятие ресниц","2000"]];
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
 function setImg(id,u){if(u)$(id).style.backgroundImage="url('"+u+"')"}
@@ -102,8 +102,24 @@ function renderMg(){
     box.appendChild(d);
   });
 }
-function cancelBk(m){if(m.local)return Promise.resolve(true);
-  return fetch("/api/booking?id="+encodeURIComponent(m.id)+"&token="+encodeURIComponent(m.token),{method:"DELETE"}).then(function(r){return r.ok}).catch(function(){return false})}
+function cancelBk(m){
+  if(m.local)return Promise.resolve(true);
+  var url="/api/booking?id="+encodeURIComponent(m.id)+"&token="+encodeURIComponent(m.token);
+  // Повторяем только сетевые/временные ошибки. Успешный ответ сервера идемпотентен.
+  function attempt(n){
+    return fetch(url,{method:"DELETE",headers:{"Accept":"application/json"}}).then(function(r){
+      return r.json().catch(function(){return{}}).then(function(j){
+        if(r.ok)return true;
+        if((r.status===429||r.status>=500)&&n<3)return new Promise(function(resolve){setTimeout(resolve,500*n)}).then(function(){return attempt(n+1)});
+        return false;
+      });
+    }).catch(function(){
+      if(n>=3)return false;
+      return new Promise(function(resolve){setTimeout(resolve,500*n)}).then(function(){return attempt(n+1)});
+    });
+  }
+  return attempt(1);
+}
 $("#myLink").addEventListener("click",function(e){e.preventDefault();hd.classList.remove("open");openMg()});
 $("#cx").onclick=openMg;$("#mgc").onclick=closeM;
 // Заявки отправляются в serverless-функцию /api/booking (см. api/booking.js); если сервер недоступен — сохраняются в браузере.
