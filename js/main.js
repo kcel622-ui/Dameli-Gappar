@@ -17,8 +17,8 @@ var o0=document.createElement("option");o0.value="Консультация";o0.t
 rows.addEventListener("click",function(e){var r=e.target.closest(".row");if(r)openM("b",S[r.dataset.i][0])});
 // header + nav
 var hd=$("#hd");function sc(){hd.classList.toggle("s",scrollY>20)}addEventListener("scroll",sc,{passive:true});sc();
-$("#bg").addEventListener("click",function(){var o=hd.classList.toggle("open");$$(".mo")[0].style.display=o?"":"none"});
-$$("#mn a").forEach(function(a){a.addEventListener("click",function(){hd.classList.remove("open")})});
+$("#bg").addEventListener("click",function(){var o=hd.classList.toggle("open");$("#bg").setAttribute("aria-expanded",String(o));document.body.classList.toggle("menu-open",o);$$(".mo")[0].style.display=o?"":"none"});
+$$("#mn a").forEach(function(a){a.addEventListener("click",function(){hd.classList.remove("open");$("#bg").setAttribute("aria-expanded","false");document.body.classList.remove("menu-open")})});
 $("#up").addEventListener("click",function(){scrollTo({top:0,behavior:"smooth"})});
 // reveal
 var io="IntersectionObserver"in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12,rootMargin:"0px 0px -6% 0px"}):null;

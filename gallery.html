@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Портфолио DAMELI GAPPAR — работы мастера, фото и видео результатов наращивания ресниц.">
+<meta name="theme-color" content="#1c120c"><title>Портфолио — DAMELI GAPPAR</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Cormorant+SC&family=Inter:wght@400&family=Forum&family=Montserrat:wght@500;600&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head><body class="gallery-page">
+<header id="hd"><div class="w nav">
+<a class="logo" href="/" aria-label="DAMELI GAPPAR"><b>DAMELI GAPPAR</b><small>Эстетика взгляда</small></a>
+<nav class="menu" id="mn"><a href="/#services">Услуги и цены</a><a href="/#master">Мастер</a><a href="/gallery.html" aria-current="page">Портфолио</a><a href="/#faq">Вопросы</a></nav>
+<a class="btn nav-book" href="/#booking">Записаться <i>↗</i></a><button class="burger" id="bg" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+</div></header>
+<main class="gallery-main">
+<section class="gallery-hero"><p class="eyebrow">D A M E L I&nbsp; G A P P A R&nbsp; /&nbsp; PORTFOLIO</p><h1>Искусство <em>в деталях</em></h1><p>Работы мастера, атмосфера и результаты. Каждая деталь — часть вашего нового взгляда.</p><span class="gallery-ornament" aria-hidden="true">✧</span></section>
+<section class="gallery-content w"><div class="gallery-heading"><div><p class="eyebrow">01 / Портфолио мастера</p><h2>Работы и результаты</h2></div><p>Фото и видео процедур, образов и деталей работы.</p></div>
+<div id="galleryGrid" class="gallery-grid" aria-live="polite"><div class="gallery-loading">Загружаем портфолио…</div></div>
+<p id="galleryStatus" class="gallery-status" role="status"></p>
+<section class="upload-card" id="uploadCard"><div class="upload-intro"><p class="eyebrow">PRIVATE / MASTER ACCESS</p><h2>Обновить портфолио</h2><p>Загрузка доступна только мастеру по ключу администратора. Фото и видео будут опубликованы в галерее после загрузки.</p></div>
+<div id="uploadLogin" class="upload-login"><label>Ключ администратора<input id="galleryKey" type="password" autocomplete="current-password" placeholder="Ключ доступа"></label><button class="btn f" id="galleryLogin" type="button">Открыть загрузку <i>↗</i></button><p id="uploadError" class="err" role="alert"></p></div>
+<div id="uploadPanel" hidden><label class="upload-drop" for="mediaFiles"><span class="upload-plus">＋</span><b>Выберите фото или видео</b><small>JPG, PNG, WEBP, MP4, MOV · до 50 МБ на файл</small><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" multiple></label><div id="selectedFiles" class="selected-files"></div><button class="btn f" id="uploadButton" type="button" disabled>Загрузить в портфолио <i>↗</i></button><p id="uploadStatus" class="upload-status" role="status"></p></div>
+</section></section></main>
+<footer><div class="w"><div><b>DAMELI GAPPAR</b><small>Эстетика вашего взгляда</small></div><p class="eyebrow">ИСКУССТВО ВАШЕГО ВЗГЛЯДА</p><a href="/">На главную ↑</a></div></footer>
+<script src="js/gallery.js" defer></script></body></html>
