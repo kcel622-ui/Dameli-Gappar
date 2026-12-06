@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
         return (j.resources || []).map(x => {
           const custom = x.context && x.context.custom ? x.context.custom : {};
           return { url: x.secure_url, type: x.resource_type, format: x.format, createdAt: x.created_at, publicId: x.public_id,
-            title: typeof custom.title === 'string' ? custom.title : '', description: typeof custom.description === 'string' ? custom.description : '' };
+            title: typeof custom.title === 'string' ? custom.title : '', description: typeof custom.description === 'string' ? custom.description : '', label: typeof custom.label === 'string' ? custom.label : '', metadataSet: custom.metadataSet === '1' };
         });
       }));
       return res.status(200).json({ ok: true, items: lists.flat().sort((a,b) => b.createdAt.localeCompare(a.createdAt)) });
@@ -46,13 +46,15 @@ module.exports = async (req, res) => {
       const b = body(req), publicId = b.publicId, type = b.type;
       if (!validAsset(publicId, type)) return res.status(400).json({ ok: false, error: 'invalid_asset' });
       const title = String(b.title || '').trim().slice(0, 100);
-      const description = String(b.description || '').trim().slice(0, 500);
-      const context = `title=${title.replace(/[|=]/g, ' ')}|description=${description.replace(/[|=]/g, ' ')}`;
+      const description = String(b.description == null ? '' : b.description).trim().slice(0, 500);
+      const label = String(b.label == null ? '' : b.label).trim().slice(0, 80);
+      const clean = value => value.replace(/[|=]/g, ' ');
+      const context = `title=${clean(title)}|description=${clean(description)}|label=${clean(label)}|metadataSet=1`;
       const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/resources/${type}/upload/${publicId.split('/').map(encodeURIComponent).join('/')}`;
       const form = new URLSearchParams({ context });
       const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: cloudAuth(), 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
       if (!r.ok) { console.error('[api/gallery] metadata update failed', r.status); return res.status(502).json({ ok: false, error: 'metadata_update_failed' }); }
-      return res.status(200).json({ ok: true, title, description });
+      return res.status(200).json({ ok: true, title, description, label });
     }
     if (req.method === 'DELETE') {
       if (!authorized(req)) return res.status(process.env.ADMIN_KEY ? 401 : 503).json({ ok: false, error: 'unauthorized' });
