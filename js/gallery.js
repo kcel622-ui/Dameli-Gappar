@@ -2,11 +2,27 @@
 var $=function(s){return document.querySelector(s)}, keyName='dg_admin_key';
 var grid=$('#galleryGrid'),status=$('#galleryStatus'),key=sessionStorage.getItem(keyName)||'';
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function render(items){grid.innerHTML='';if(!items.length){grid.innerHTML='<div class="gallery-empty"><span>✧</span><h3>Портфолио скоро появится</h3><p>Здесь будут фотографии и видео работ мастера.</p></div>';return}
-items.forEach(function(x,i){var card=document.createElement('article');card.className='gallery-item';card.style.setProperty('--delay',Math.min(i,10)*.06+'s');
-if(x.type==='video'){var v=document.createElement('video');v.src=x.url;v.controls=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-label','Видео работы мастера');card.appendChild(v)}else{var a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Открыть фото в полном размере');var im=document.createElement('img');im.src=x.url;im.alt='Работа мастера DAMELI GAPPAR';im.loading='lazy';a.appendChild(im);card.appendChild(a)}
-var cap=document.createElement('div');cap.className='gallery-item-caption';cap.innerHTML='<span>'+ (x.type==='video'?'ВИДЕО РАБОТЫ':'РАБОТА МАСТЕРА')+'</span><i>✧</i>';card.appendChild(cap);grid.appendChild(card)})}
-function load(){fetch('/api/gallery').then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})}).then(function(j){render(j.items||[]);status.textContent=''}).catch(function(e){grid.innerHTML='<div class="gallery-empty"><span>✧</span><h3>Портфолио временно недоступно</h3><p>'+(e&&e.error==='gallery_storage_not_configured'?'Для публикации фото и видео нужно подключить хранилище Cloudinary.':'Не удалось загрузить материалы. Попробуйте обновить страницу позже.')+'</p></div>'})}
+function render(items){
+ grid.innerHTML='';
+ if(!items.length){grid.innerHTML='<div class="gallery-empty"><span>✧</span><h3>История достижений пополняется</h3><p>Здесь появятся награды, кубки и важные моменты профессионального пути мастера.</p></div>';return}
+ items.forEach(function(x,i){
+  var card=document.createElement('article');card.className='gallery-item'+(x.type==='video'?' is-video':'');card.style.setProperty('--delay',Math.min(i,10)*.08+'s');
+  var media=document.createElement('div');media.className='gallery-media';
+  var seal=document.createElement('span');seal.className='gallery-media-seal';seal.setAttribute('aria-hidden','true');seal.textContent='✦';media.appendChild(seal);
+  if(x.type==='video'){
+   var v=document.createElement('video');v.src=x.url;v.controls=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-label','Видео вручения награды мастеру');media.appendChild(v);
+  }else{
+   var a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Открыть фотографию награды в полном размере');
+   var im=document.createElement('img');im.src=x.url;im.alt='Профессиональная награда мастера DAMELI GAPPAR';im.loading='lazy';a.appendChild(im);media.appendChild(a);
+  }
+  card.appendChild(media);
+  var cap=document.createElement('div');cap.className='gallery-item-caption';
+  var type=x.type==='video'?'ВИДЕО · МОМЕНТ НАГРАЖДЕНИЯ':'ФОТО · ПРОФЕССИОНАЛЬНОЕ ПРИЗНАНИЕ';
+  cap.innerHTML='<div class="achievement-copy"><span class="achievement-kicker"><i>✧</i> ЗАСЛУГИ МАСТЕРА</span><h3>'+(x.type==='video'?'Момент признания':'Награды и достижения')+'</h3><p>'+(x.type==='video'?'Особенный момент вручения кубков — результат труда и стремления к совершенству.':'Памятные награды как символ профессионального роста, мастерства и преданности своему делу.')+'</p><small>'+type+'</small></div><span class="achievement-star" aria-hidden="true">✦</span>';
+  card.appendChild(cap);grid.appendChild(card);
+ });
+}
+function load(){fetch('/api/gallery').then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j})}).then(function(j){render(j.items||[]);status.textContent=''}).catch(function(e){grid.innerHTML='<div class="gallery-empty"><span>✧</span><h3>Раздел достижений временно недоступен</h3><p>'+(e&&e.error==='gallery_storage_not_configured'?'Для публикации фото и видео нужно подключить хранилище Cloudinary.':'Не удалось загрузить материалы. Попробуйте обновить страницу позже.')+'</p></div>'})}
 var hd=$('#hd'),burger=$('#bg');burger.addEventListener('click',function(){var on=hd.classList.toggle('open');burger.setAttribute('aria-expanded',String(on))});document.querySelectorAll('#mn a').forEach(function(a){a.addEventListener('click',function(){hd.classList.remove('open');burger.setAttribute('aria-expanded','false')})});addEventListener('scroll',function(){hd.classList.toggle('s',scrollY>20)},{passive:true});
 if(key){$('#galleryKey').value=key;unlock(false)}
 function unlock(showError){$('#uploadLogin').hidden=true;$('#uploadPanel').hidden=false; if(showError)$('#uploadError').textContent='';}
