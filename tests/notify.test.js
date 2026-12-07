@@ -76,7 +76,7 @@ const tgCalls=()=>calls.filter(c=>c.u.includes("api.telegram.org"));
  // 13 вопрос
  calls=[];r=await post({type:"question",name:"Дана",phone:"+77001112233",message:"Сколько держится?"});ok(r.s===200&&tgCalls().length===1,"13. вопрос с сайта -> 1 уведомление");
  // 14 токен не во frontend
- const fe=["public/index.html","public/js/main.js","public/css/styles.css"].map(f=>fs.readFileSync(path.join(ROOT,f),"utf8")).join("");
+ const fe=["public/index.html","public/js/main.js","public/css/modal.css"].map(f=>fs.readFileSync(path.join(ROOT,f),"utf8")).join("");
  ok(!/TELEGRAM|api\.telegram|bot\d{5,}:/i.test(fe),"14. во frontend (HTML/JS/CSS) нет токена, chat id и обращений к Telegram");
  console.log=cl;console.error=ce;console.log(`\nИтого: ${pass}/${total}`);process.exit(pass===total?0:1);
 })();

@@ -145,7 +145,7 @@ const D = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(wd), fmt = (d) => d.split("-").reverse
   const sa = Res(); await slotsApi({ method: "GET" }, sa); ok(sa.o.booked.includes(D[1] + "T13:00") && !JSON.stringify(sa.o).includes("Айгерим"), "    /api/slots отдаёт занятые слоты без персональных данных");
   // 15. секреты
   const everything = logs.join("\n") + JSON.stringify(G.calls); ok(!/RT-SECRET|csecret|adm-secret|TGTOKEN/.test(logs.join("\n")), "15. токены и секреты не попадают в логи");
-  const fe = ["public/index.html", "public/js/main.js", "public/css/styles.css"].map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("");
+  const fe = ["public/index.html", "public/js/main.js", "public/css/modal.css"].map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("");
   ok(!/GOOGLE_|client_secret|refresh_token|TELEGRAM|api\.telegram|oauth2\.googleapis|googleapis\.com\/calendar|accounts\.google/i.test(fe), "    во frontend сайта нет ни Google-, ни Telegram-секретов, ни обращений к ним");
   console.log = cl; console.error = ce; console.log(`\nИтого: ${pass}/${total}`); process.exit(pass === total ? 0 : 1);
 })().catch((e) => { console.log = cl; console.error(e); process.exit(2); });
