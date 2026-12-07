@@ -15,7 +15,7 @@
 <body>
 <header id="hd"><div class="w nav">
   <a class="logo" href="#top" aria-label="DAMELI GAPPAR"><b>DAMELI GAPPAR</b><small>Эстетика взгляда</small></a>
-  <nav class="menu" id="mn"><a href="#services">Услуги и цены</a><a href="#master">Мастер</a><a href="/gallery.html">Портфолио</a><a href="#faq">Вопросы</a><a href="#" id="myLink" hidden>Моя запись</a><a href="#booking" class="mo" style="display:none">Записаться</a></nav>
+  <nav class="menu" id="mn"><a href="#services">Услуги и цены</a><a href="#master">Мастер</a><a href="/gallery.html">Портфолио</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a><a href="#" id="myLink" hidden>Моя запись</a><a href="#booking" class="mo" style="display:none">Записаться</a></nav>
   <button class="btn" data-book>Записаться <i>↗</i></button>
   <button class="burger" id="bg" aria-label="Меню"><span></span><span></span></button>
 </div></header>
@@ -88,6 +88,33 @@
   <p class="rv">Выберите время для себя. Об остальном позаботится мастер.</p>
   <div class="acts rv"><button class="btn f" data-book>Записаться на процедуру <i>↗</i></button><button class="btn o" data-book="q">Задать вопрос <i>↗</i></button></div>
 </div></section>
+<section class="contact-section" id="contacts">
+  <div class="w">
+    <div class="contact-heading rv">
+      <p class="eyebrow">06 / Контакты и расположение</p>
+      <h2>Буду рада <em>вашему визиту</em></h2>
+      <p>Свяжитесь напрямую с мастером или заранее посмотрите, как добраться до студии.</p>
+    </div>
+    <div class="contact-layout">
+      <article class="contact-card contact-details rv">
+        <div class="contact-card-top"><span class="contact-index">PERSONAL BEAUTY EXPERIENCE</span><span class="contact-ornament">✧</span></div>
+        <p class="eyebrow">Личная связь</p>
+        <h3 id="contactMaster">Ваш мастер</h3>
+        <p class="contact-greeting" id="contactGreeting"></p>
+        <div class="contact-list" id="contactList"></div>
+        <div class="contact-hours"><span>ЧАСЫ РАБОТЫ</span><b id="contactHours"></b></div>
+      </article>
+      <article class="contact-card location-card rv" style="--d:.12s">
+        <div class="location-top"><div><p class="eyebrow">Мы на карте</p><h3>Как нас найти</h3></div><span class="map-pin">⌖</span></div>
+        <p class="location-address" id="contactAddress"></p>
+        <div class="map-frame" id="mapFrame"><div class="map-placeholder"><span>⌖</span><b>Карта студии</b><small>Нажмите «Открыть в 2ГИС», чтобы увидеть салон на карте и построить маршрут</small></div></div>
+        <div class="map-actions" id="mapActions"></div>
+        <p class="map-note">Точное расположение и маршрут откроются в 2ГИС.</p>
+      </article>
+    </div>
+    <div class="contact-signature"><span>✧</span><p>До встречи в DAMELI GAPPAR</p><span>✧</span></div>
+  </div>
+</section>
 </main>
 
 <footer><div class="w">
@@ -116,6 +143,8 @@
   </div>
 </div>
 
+<script src="js/site-config.js" defer></script>
+<script src="js/contacts.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>
 </html>

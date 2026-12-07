@@ -55,11 +55,13 @@ function writeMine(a){mine=a;try{localStorage.setItem("dg_my",JSON.stringify(a))
 writeMine(readMine());
 function isOff(d){return OFF.indexOf(new Date(d+"T00:00:00Z").getUTCDay())>-1}
 function mins(t){return+t.slice(0,2)*60+ +t.slice(3,5)}
-function taken(d,t){if(booked[d+"T"+t])return true;var n=nowA();return d===today()&&mins(t)<=n.getUTCHours()*60+n.getUTCMinutes()}
+function past(d,t){var n=nowA();return d===today()&&mins(t)<=n.getUTCHours()*60+n.getUTCMinutes()}
+function taken(d,t){return!!booked[d+"T"+t]||past(d,t)}
 function dayFree(d){return!isOff(d)&&d>=today()&&d<=isoPlus(AHEAD)&&SLOTS.some(function(t){return!taken(d,t)})}
 function loadBooked(){booked={};readMine().forEach(function(m){if(m.local)booked[m.d+"T"+m.t]=1});
   return fetch("/api/slots").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){(j.booked||[]).forEach(function(k){booked[k]=1})}).catch(function(){})}
 function renderCal(){
+  if(pick.d&&pick.t&&taken(pick.d,pick.t))pick.t=""; // выбранное время успели занять — снимаем выбор
   var y=cal.getFullYear(),m=cal.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),t0=today(),a=isoPlus(AHEAD);
   var cur=new Date(+t0.slice(0,4),+t0.slice(5,7)-1,1),lim=new Date(+a.slice(0,4),+a.slice(5,7)-1,1);
   var mn=new Intl.DateTimeFormat("ru",{month:"long"}).format(cal);mn=mn.charAt(0).toUpperCase()+mn.slice(1);
@@ -72,11 +74,22 @@ function renderCal(){
   renderNx();
 }
 function renderNx(){
-  var h="",c=0;
-  for(var i=0;i<=AHEAD&&c<4;i++){var k=isoPlus(i);if(isOff(k))continue;var fr=SLOTS.filter(function(t){return!taken(k,t)});if(!fr.length)continue;c++;
-    h+='<div class="nr"><span class="nd">'+k.slice(8)+"."+k.slice(5,7)+'</span><span class="nt">'+fr.map(function(t){return'<button type="button" data-nd="'+k+'" data-t="'+t+'"'+(k===pick.d&&t===pick.t?' class="sel"':"")+">"+t+"</button>"}).join("")+"</span></div>"}
+  // Показываем ближайшие рабочие дни. Занятое время остаётся в списке, но зачёркнуто и недоступно для выбора.
+  var h="",free=0,rows=0;
+  for(var i=0;i<=AHEAD&&free<4&&rows<8;i++){
+    var k=isoPlus(i);if(isOff(k))continue;
+    var list=SLOTS.filter(function(t){return!past(k,t)});if(!list.length)continue;
+    if(list.some(function(t){return!booked[k+"T"+t]}))free++;
+    rows++;
+    h+='<div class="nr"><span class="nd">'+k.slice(8)+"."+k.slice(5,7)+'</span><span class="nt">'+list.map(function(t){
+      return booked[k+"T"+t]?'<button type="button" class="bk" disabled aria-disabled="true" title="Это время уже занято">'+t+'</button>'
+        :'<button type="button" data-nd="'+k+'" data-t="'+t+'"'+(k===pick.d&&t===pick.t?' class="sel"':"")+">"+t+"</button>"}).join("")+"</span></div>"}
   $("#nx").innerHTML=h;
 }
+// Пока открыто окно записи, занятое время обновляется само — чтобы клиент не выбрал то, что только что заняли другие.
+function refreshBooked(){if(md.classList.contains("on")&&!fm.hidden&&mode!=="q")loadBooked().then(renderCal).catch(function(){})}
+setInterval(refreshBooked,15000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshBooked()});
 $("#lt").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.m){cal=new Date(cal.getFullYear(),cal.getMonth()+ +b.dataset.m,1)}
@@ -130,6 +143,7 @@ function save(rec){
 }
 function resched(er){
   if(!pick.d||!pick.t){er.textContent="Выберите новую дату и время.";return}
+  if(taken(pick.d,pick.t)){er.textContent="Это время уже занято. Выберите другое.";pick.t="";renderCal();return}
   var m=resM;if(!m)return;er.textContent="";var sb=$("#sb");sb.disabled=true;
   function done(){m.d=pick.d;m.t=pick.t;writeMine(mine.slice());sb.disabled=false;show("ok");$("#cx").hidden=false;$("#wa").hidden=true;
     $("#okt").textContent="Запись перенесена";$("#okp").textContent="Новое время: "+fmtD(m.d)+", "+m.t+". Мастер получил уведомление."}
@@ -148,6 +162,7 @@ fm.addEventListener("submit",function(e){
   if(p.length<11){er.textContent="Введите телефон полностью.";return}
   if(mode==="q"&&!(f.get("msg")||"").trim()){er.textContent="Напишите ваш вопрос.";return}
   if(mode!=="q"&&(!pick.d||!pick.t)){er.textContent="Выберите дату и время.";return}
+  if(mode!=="q"&&taken(pick.d,pick.t)){er.textContent="Это время уже занято. Выберите другое.";pick.t="";renderCal();return}
   er.textContent="";var sb=$("#sb");sb.disabled=true;
   var rec={type:mode==="q"?"question":"booking",name:n,phone:"+"+p,service:mode==="q"?"":f.get("service"),date:mode==="q"?"":pick.d,time:mode==="q"?"":pick.t,message:(f.get("msg")||"").trim(),status:"new",createdAt:new Date().toISOString()};
   save(rec).then(function(r){
