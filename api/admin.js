@@ -9,19 +9,10 @@
 const crypto = require("crypto");
 const { cmd } = require("./_store");
 const { gsync, externalEvents } = require("./_google");
-const { clientId, hit, adminCheck, clean, cleanMultiline, same } = require("./_guard");
+const { clientId, hit, adminCheck, sessionOk, setSession, startSession, clean, cleanMultiline } = require("./_guard");
 
-const COOKIE = "dg_panel", TTL = 8 * 3600;
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 const body = (req) => { try { return typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {}; } catch (e) { return {}; } };
-const sign = (exp) => crypto.createHmac("sha256", String(process.env.ADMIN_KEY || "")).update("panel:" + exp).digest("hex");
-const cookies = (req) => Object.fromEntries(String((req.headers || {}).cookie || "").split(";").map((s) => s.trim().split(/=(.*)/s).slice(0, 2)).filter((p) => p[0]));
-function authed(req) {
-  if (!process.env.ADMIN_KEY) return false;
-  const c = cookies(req)[COOKIE] || "", [exp, sig] = c.split(".");
-  return !!(exp && sig && +exp > Date.now() / 1000 && same(sig, sign(exp)));
-}
-const setCookie = (res, v, maxAge) => res.setHeader("Set-Cookie", `${COOKIE}=${v}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`);
 const dateOk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;
 const timeOk = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 const save = (b) => cmd(["HSET", "bookings", b.id, JSON.stringify(b)]);
@@ -36,11 +27,11 @@ module.exports = async (req, res) => {
     if (action === "login" && req.method === "POST") {
       const r = await adminCheck(req, clip(body(req).key, 200));
       if (!r.ok) return res.status(r.status).json({ ok: false, error: r.error });
-      const exp = Math.floor(Date.now() / 1000) + TTL; setCookie(res, exp + "." + sign(exp), TTL);
+      startSession(res);
       return res.status(200).json({ ok: true });
     }
-    if (action === "logout" && req.method === "POST") { setCookie(res, "", 0); return res.status(200).json({ ok: true }); }
-    if (!authed(req)) return res.status(401).json({ ok: false, error: "unauthorized" });
+    if (action === "logout" && req.method === "POST") { setSession(res, "", 0); return res.status(200).json({ ok: true }); }
+    if (!sessionOk(req)) return res.status(401).json({ ok: false, error: "unauthorized" });
     if (await hit("panel:" + clientId(req), 240, 600)) return res.status(429).json({ ok: false, error: "too_many" });
 
     if (action === "list" && req.method === "GET") {

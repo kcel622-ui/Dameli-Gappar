@@ -2,10 +2,10 @@ process.env.NODE_ENV = "test";
 // Запуск: npm test — проверка панели мастера (вход по cookie, список, запись «с руки», перенос, отмена).
 const fs = require("fs"), path = require("path"), os = require("os"), ROOT = path.join(__dirname, "..");
 const DF = path.join(os.tmpdir(), "dg_admin_test.json"); process.env.DATA_FILE = DF; fs.rmSync(DF, { force: true });
-Object.assign(process.env, { ADMIN_KEY: "correct-horse-battery-staple-1234" }); delete process.env.GOOGLE_CLIENT_ID; delete process.env.TELEGRAM_BOT_TOKEN;
+Object.assign(process.env, { ADMIN_KEY: "correct-horse-battery-staple-1234", CLOUDINARY_CLOUD_NAME: "c", CLOUDINARY_API_KEY: "k", CLOUDINARY_API_SECRET: "s" }); delete process.env.GOOGLE_CLIENT_ID; delete process.env.TELEGRAM_BOT_TOKEN;
 global.fetch = async () => { throw new Error("network blocked in test"); };
 const cl = console.log; console.log = () => {}; const ce = console.error; console.error = () => {};
-const admin = require(ROOT + "/api/admin.js"), store = require(ROOT + "/api/_store.js");
+const act = require(ROOT + "/api/google/[action].js"), gal = require(ROOT + "/api/gallery.js"), admin = require(ROOT + "/api/admin.js"), store = require(ROOT + "/api/_store.js");
 const R = () => ({ s: 0, h: {}, setHeader(k, v) { this.h[k] = v; }, status(c) { this.s = c; return this; }, json(o) { this.o = o; } });
 const call = async (req) => { const r = R(); await admin({ headers: {}, query: {}, ...req }, r); return r; };
 let pass = 0, total = 0; const ok = (c, m) => { total++; if (c) pass++; cl(c ? "PASS" : "FAIL", m); };
@@ -44,5 +44,16 @@ const POST = (action, body, cookie, csrf = true) => ({ method: "POST", query: { 
   ok(r.s === 400, "14. неверные данные отклоняются");
   r = await call(POST("logout", {}, cookie));
   ok(r.s === 200 && /Max-Age=0/.test(String(r.h["Set-Cookie"])), "15. выход стирает cookie");
+  // единый вход: та же cookie открывает Google Календарь и портфолио
+  r = R(); await act({ method: "GET", query: { action: "status" }, headers: { cookie, host: "x.example" } }, r);
+  ok(r.s !== 401 && r.s !== 403, "16. страница Google Календаря принимает ту же cookie");
+  r = R(); await act({ method: "GET", query: { action: "status" }, headers: { host: "x.example" } }, r);
+  ok(r.s === 401, "17. без cookie и без ключа страница Google Календаря закрыта");
+  r = R(); await gal({ method: "POST", query: {}, body: {}, headers: { cookie } }, r);
+  ok(r.s === 400, "18. портфолио: изменение по cookie без защитного заголовка отклоняется");
+  r = R(); await gal({ method: "POST", query: {}, body: {}, headers: { cookie, "x-requested-with": "dg" } }, r);
+  ok(r.s !== 401 && r.s !== 400, "19. портфолио: изменение по cookie с защитным заголовком проходит проверку входа");
+  r = R(); await gal({ method: "POST", query: {}, body: {}, headers: { "x-admin-key": "wrong" } }, r);
+  ok(r.s === 401, "20. неверный ключ в заголовке по-прежнему отвергается");
   cl("\nИтого: " + pass + "/" + total); process.exit(pass === total ? 0 : 1);
 })();

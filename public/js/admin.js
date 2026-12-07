@@ -1,10 +1,9 @@
-// Страница подключения Google Календаря. Ключ доступа хранится только в sessionStorage этой вкладки и отправляется в заголовке x-admin-key.
+// Страница подключения Google Календаря. Вход общий для панели, портфолио и этой страницы: защищённая cookie на 8 часов, ключ в браузере не хранится.
 (function () {
   "use strict";
-  var $ = function (s) { return document.querySelector(s); }, K = "dg_admin_key";
-  var key = function () { return sessionStorage.getItem(K) || ""; };
+  var $ = function (s) { return document.querySelector(s); };
   function api(a, method) {
-    return fetch("/api/google/" + a, { method: method || "POST", headers: { "x-admin-key": key() } })
+    return fetch("/api/google/" + a, { method: method || "POST", credentials: "same-origin", headers: { "x-requested-with": "dg" } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); });
   }
   function msg(t, bad) { var m = $("#msg"); m.textContent = t || ""; m.className = bad ? "bad" : "good"; }
@@ -33,13 +32,19 @@
   }
   function load() {
     return api("status", "GET").then(function (r) {
-      if (r.s === 401) { sessionStorage.removeItem(K); view(false); $("#lerr").textContent = "Неверный ключ доступа."; return; }
+      if (r.s === 401) { view(false); return; }
+      if (r.s === 429) { view(false); $("#lerr").textContent = "Слишком много попыток. Подождите 15 минут."; return; }
       if (r.s === 503) { view(false); $("#lerr").textContent = "На сервере не задана переменная ADMIN_KEY."; return; }
       if (!r.j.ok) { msg("Ошибка сервера. Попробуйте ещё раз.", true); return; }
       view(true); render(r.j);
     }).catch(function () { msg("Нет связи с сервером.", true); });
   }
-  $("#go").onclick = function () { $("#lerr").textContent = ""; sessionStorage.setItem(K, $("#key").value.trim()); load(); };
+  $("#go").onclick = function () {
+    $("#lerr").textContent = ""; var k = $("#key").value.trim(); if (!k) return;
+    fetch("/api/admin?action=login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "x-requested-with": "dg" }, body: JSON.stringify({ key: k }) })
+      .then(function (r) { $("#key").value = ""; if (r.ok) return load(); $("#lerr").textContent = r.status === 503 ? "На сервере не задана переменная ADMIN_KEY." : r.status === 429 ? "Слишком много попыток. Подождите 15 минут." : "Неверный ключ доступа."; })
+      .catch(function () { $("#lerr").textContent = "Нет связи с сервером."; });
+  };
   $("#key").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#go").onclick(); });
   $("#connect").onclick = function () { msg(""); api("connect").then(function (r) { if (r.j.url) location.href = r.j.url; else msg("Не удалось начать подключение.", true); }); };
   $("#test").onclick = function () { msg(""); api("test").then(function (r) { r.j.ok ? msg("Подключение работает: календарь отвечает.") : msg("Календарь не отвечает: " + (r.j.error || "ошибка"), true); }); };
@@ -58,5 +63,5 @@
   if (q.get("connected")) msg("Готово! Google Календарь подключён. Нажмите «Синхронизировать», чтобы добавить уже существующие записи.");
   else if (q.get("error")) msg("Не удалось подключить: " + (ERR[q.get("error")] || q.get("error")), true);
   if (q.has("connected") || q.has("error")) history.replaceState(null, "", location.pathname);
-  if (key()) load(); else view(false);
+  load();
 })();

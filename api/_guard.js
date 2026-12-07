@@ -38,4 +38,26 @@ const URLISH = /(?:https?:\/\/|www\.|\b(?:t|wa)\.me\/|\b[a-z0-9-]+\.(?:com|ru|kz
 const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F​-‏‪-‮⁦-⁩]/g, "").replace(URLISH, "[ссылка удалена]").replace(/\s+/g, " ").trim().slice(0, n);
 const cleanMultiline = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g, "").replace(URLISH, "[ссылка удалена]").replace(/[ \t]+/g, " ").trim().slice(0, n);
 
-module.exports = { clientId, hit, adminCheck, clean, cleanMultiline, same };
+// Вход мастера: после ввода ключа сервер выдаёт подписанную HttpOnly-cookie на 8 часов. Её принимают панель, Google Календарь и портфолио.
+const COOKIE = "dg_panel", TTL = 8 * 3600;
+const sign = (exp) => crypto.createHmac("sha256", String(process.env.ADMIN_KEY || "")).update("panel:" + exp).digest("hex");
+const cookies = (req) => Object.fromEntries(String(((req && req.headers) || {}).cookie || "").split(";").map((s) => s.trim().split(/=(.*)/s).slice(0, 2)).filter((p) => p[0]));
+function sessionOk(req) {
+  if (!process.env.ADMIN_KEY) return false;
+  const [exp, sig] = (cookies(req)[COOKIE] || "").split(".");
+  return !!(exp && sig && +exp > Date.now() / 1000 && same(sig, sign(exp)));
+}
+const setSession = (res, v, maxAge) => res.setHeader("Set-Cookie", `${COOKIE}=${v}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`);
+const startSession = (res) => { const exp = Math.floor(Date.now() / 1000) + TTL; setSession(res, exp + "." + sign(exp), TTL); };
+// Для запросов с cookie, которые что-то меняют, нужен заголовок x-requested-with: dg (защита от подделки запроса с чужого сайта).
+async function adminAuth(req) {
+  const h = (req && req.headers) || {};
+  if (h["x-admin-key"] === undefined && sessionOk(req)) {
+    const m = String(req.method || "GET").toUpperCase();
+    if (m === "GET" || m === "HEAD" || h["x-requested-with"] === "dg") return { ok: true };
+    return { ok: false, status: 400, error: "bad_request" };
+  }
+  return adminCheck(req, h["x-admin-key"]);
+}
+
+module.exports = { clientId, hit, adminCheck, adminAuth, sessionOk, setSession, startSession, clean, cleanMultiline, same };

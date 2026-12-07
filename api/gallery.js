@@ -1,13 +1,9 @@
 const crypto = require('crypto');
-const { adminCheck } = require('./_guard');
+const { adminAuth } = require('./_guard');
 const FOLDER = 'dameli-gappar';
 const same = (a, b) => { a = Buffer.from(String(a || '')); b = Buffer.from(String(b || '')); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 const body = (req) => { try { return typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}; } catch (_) { return {}; } };
 function configured() { return !!(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET); }
-function authorized(req) {
-  const key = process.env.ADMIN_KEY;
-  return !!key && same(req.headers['x-admin-key'], key);
-}
 function cloudAuth() {
   return 'Basic ' + Buffer.from(process.env.CLOUDINARY_API_KEY + ':' + process.env.CLOUDINARY_API_SECRET).toString('base64');
 }
@@ -36,14 +32,14 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, items: lists.flat().sort((a,b) => b.createdAt.localeCompare(a.createdAt)) });
     }
     if (req.method === 'POST') {
-      { const a = await adminCheck(req, req.headers['x-admin-key']); if (!a.ok) return res.status(a.status).json({ ok: false, error: a.error }); }
+      { const a = await adminAuth(req); if (!a.ok) return res.status(a.status).json({ ok: false, error: a.error }); }
       const timestamp = Math.floor(Date.now() / 1000);
       const params = `folder=${FOLDER}&timestamp=${timestamp}`;
       const signature = crypto.createHash('sha1').update(params + process.env.CLOUDINARY_API_SECRET).digest('hex');
       return res.status(200).json({ ok: true, cloud, apiKey: process.env.CLOUDINARY_API_KEY, timestamp, folder: FOLDER, signature });
     }
     if (req.method === 'PATCH') {
-      { const a = await adminCheck(req, req.headers['x-admin-key']); if (!a.ok) return res.status(a.status).json({ ok: false, error: a.error }); }
+      { const a = await adminAuth(req); if (!a.ok) return res.status(a.status).json({ ok: false, error: a.error }); }
       const b = body(req), publicId = b.publicId, type = b.type;
       if (!validAsset(publicId, type)) return res.status(400).json({ ok: false, error: 'invalid_asset' });
       const title = String(b.title || '').trim().slice(0, 100);
@@ -58,7 +54,7 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, title, description, label });
     }
     if (req.method === 'DELETE') {
-      { const a = await adminCheck(req, req.headers['x-admin-key']); if (!a.ok) return res.status(a.status).json({ ok: false, error: a.error }); }
+      { const a = await adminAuth(req); if (!a.ok) return res.status(a.status).json({ ok: false, error: a.error }); }
       const b = body(req), publicId = b.publicId, type = b.type;
       if (!validAsset(publicId, type)) return res.status(400).json({ ok: false, error: 'invalid_asset' });
       const timestamp = Math.floor(Date.now() / 1000);
