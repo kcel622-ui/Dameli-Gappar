@@ -62,8 +62,6 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;backgro
 .ph{position:absolute;inset:0;background:var(--bg2) center/cover no-repeat}
 #imgHero{background-position:88% 20%}
 .arch:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
-.eyecard{position:absolute;left:0;bottom:7%;width:60%;padding:14px 18px 10px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:30px;box-shadow:0 34px 60px -30px var(--shadow);transform:translateY(var(--y,0)) rotate(-3deg);transition:transform .2s linear}
-.eyecard .eye{display:block;width:100%;height:auto;overflow:visible}
 .badge{position:absolute;left:2%;top:4%;width:128px;height:128px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;box-shadow:0 20px 40px -20px var(--shadow);z-index:2;transform:translateY(var(--y,0));transition:transform .2s linear}
 .badge svg{position:absolute;inset:0;animation:spin 24s linear infinite}
 .badge text{fill:var(--mut)}
@@ -71,21 +69,6 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;backgro
 .badge small{display:block;font-size:.7rem;color:var(--mut);line-height:1.2}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* глаз с ресницами */
-.eye .sclera{fill:var(--sclera)}
-.eye .outline,.eye .lid{fill:none;stroke:var(--lash);stroke-linecap:round;stroke-linejoin:round}
-.eye .outline{stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s .5s cubic-bezier(.3,.7,.2,1) forwards}
-.eye .lid{stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s .7s cubic-bezier(.3,.7,.2,1) forwards}
-.eye .lash{fill:none;stroke:url(#lg);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s calc(1.5s + var(--i)*.07s) cubic-bezier(.3,.7,.2,1) forwards}
-.eye .lash.lo{stroke-width:1.8;opacity:.7}
-.eye .iris{transform-box:fill-box;transform-origin:center;opacity:0;animation:iris 1s 1.2s ease forwards,look 9s 3.5s ease-in-out infinite}
-.eye-g{transform-box:fill-box;transform-origin:center;animation:blink 6.5s 4s infinite}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes iris{to{opacity:1}}
-@keyframes look{0%,100%{transform:translateX(0)}30%{transform:translateX(-9px)}60%{transform:translateX(9px)}}
-@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
-.eyecard:hover .lash{animation:flutter .8s ease-in-out}
-@keyframes flutter{50%{transform:scaleY(1.12)}}
-.eye .lash{transform-box:fill-box;transform-origin:bottom}
 /* искры */
 .sp{position:absolute;width:18px;height:18px;background:var(--rose);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:tw 3.6s ease-in-out infinite;z-index:3}
 .s1{left:48%;top:6%;animation-delay:1.8s}.s2{left:6%;top:30%;width:12px;height:12px;animation-delay:2.6s}.s3{right:6%;bottom:14%;width:22px;height:22px;animation-delay:3.2s}.s4{left:56%;bottom:4%;width:12px;height:12px;animation-delay:4s}
@@ -93,7 +76,7 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;backgro
 .rise{opacity:0;transform:translateY(24px);animation:rise 1s cubic-bezier(.2,.8,.2,1) forwards}
 .d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}
 @keyframes rise{to{opacity:1;transform:none}}
-@media(max-width:900px){.hero>.wrap{grid-template-columns:1fr;min-height:0;gap:18px}.stage{height:440px;min-height:0;max-width:480px;width:100%;margin:6px auto 0}.badge{width:100px;height:100px}.badge b{font-size:1.6rem}.eyecard{width:70%;bottom:4%;padding:10px 12px 6px;border-radius:24px}}
+@media(max-width:900px){.hero>.wrap{grid-template-columns:1fr;min-height:0;gap:18px}.stage{height:440px;min-height:0;max-width:480px;width:100%;margin:6px auto 0}.badge{width:100px;height:100px}.badge b{font-size:1.6rem}.fx{width:66%;bottom:4%}}
 /* бегущая строка */
 .mq{background:var(--band);color:var(--band-ink);overflow:hidden;padding:20px 0;white-space:nowrap;margin-top:50px}
 .mq div{display:inline-flex;gap:36px;animation:mq 42s linear infinite;font:italic clamp(1.4rem,3vw,2.2rem) 'Playfair Display',serif}
@@ -225,9 +208,28 @@ footer{background:var(--foot);color:#f5efe8;padding:60px 0 calc(30px + env(safe-
 /* появление при прокрутке */
 .rv{opacity:0;transform:translateY(36px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise,.rv{opacity:1;transform:none}.eye .outline,.eye .lid,.eye .lash{stroke-dashoffset:0}.eye .iris,.sp{opacity:1}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise,.rv{opacity:1;transform:none}.sp{opacity:1}html{scroll-behavior:auto}}
 
 .themebtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-left:auto;transition:background .2s,transform .2s}
 .themebtn:hover{background:var(--bg2);transform:rotate(18deg)}
 .themebtn+.nav-cta{margin-left:10px}
 @media(max-width:900px){.themebtn{margin-right:8px}}
+
+/* карточка выбора эффекта и золотое кольцо вокруг арки */
+.fx{position:absolute;left:0;bottom:8%;width:58%;text-align:left;padding:20px 24px 18px;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;box-shadow:0 34px 60px -30px var(--shadow);transform:translateY(var(--y,0));transition:transform .2s linear;cursor:pointer;color:var(--ink);z-index:2;display:block;font:inherit}
+.fx-t{display:block;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.fx-w{display:block;height:2.5rem;overflow:hidden;margin:8px 0 12px}
+.fx-l{display:block;animation:fxs 12s cubic-bezier(.7,0,.2,1) infinite}
+.fx-l b{display:block;height:2.5rem;line-height:2.5rem;font:italic 400 clamp(1.7rem,2.6vw,2.2rem)/2.5rem 'Playfair Display',serif;color:var(--acc);white-space:nowrap}
+@keyframes fxs{0%,12%{transform:translateY(0)}16.6%,29%{transform:translateY(-2.5rem)}33.3%,45.6%{transform:translateY(-5rem)}50%,62%{transform:translateY(-7.5rem)}66.6%,79%{transform:translateY(-10rem)}83.3%,95.5%{transform:translateY(-12.5rem)}100%{transform:translateY(-15rem)}}
+.fx-bar{display:block;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.fx-bar i{display:block;height:100%;width:100%;background:var(--rose);transform-origin:left;animation:fxp 2s linear infinite}
+@keyframes fxp{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fx-go{display:block;margin-top:12px;font-size:.85rem;color:var(--ink);font-weight:500;transition:transform .3s}
+.fx:hover .fx-go{transform:translateX(5px)}
+.ring{position:absolute;right:0;top:0;bottom:0;width:74%;border:1px solid var(--rose);border-radius:999px 999px 28px 28px;transform:translate(14px,-14px);opacity:.7;pointer-events:none;z-index:0}
+.ring u{position:absolute;left:0;top:0;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--rose);box-shadow:0 0 14px var(--rose);display:none}
+@supports (offset-path:inset(0 round 10px)){.ring u{display:block;offset-path:inset(0 round 999px 999px 28px 28px);offset-rotate:0deg;animation:orbit 9s linear infinite}}
+@keyframes orbit{from{offset-distance:0%}to{offset-distance:100%}}
+@media(max-width:900px){.ring{transform:translate(8px,-8px)}.fx{padding:16px 18px 14px}}
+@media(prefers-reduced-motion:reduce){.fx-l{animation:none}.fx-bar i{animation:none}.ring u{display:none}}
