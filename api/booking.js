@@ -5,7 +5,8 @@
 const crypto = require("crypto");
 const { cmd } = require("./_store");
 const { notify } = require("./_notify");
-const { gsync } = require("./_google");
+const { gsync, externalBusy } = require("./_google");
+const busyInCalendar = async (d, t) => (await externalBusy(15e3)).includes(d + "T" + t);
 const { slotValid } = require("./_slots");
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 const same = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
@@ -66,6 +67,7 @@ module.exports = async (req, res) => {
       if (b.status === "cancelled") return res.status(409).json({ ok: false, error: "cancelled" });
       if (!slotValid(nd, nt)) return res.status(400).json({ ok: false, error: "bad_slot" });
       if (nd === b.date && nt === b.time) return res.status(200).json({ ok: true, unchanged: true });
+      if (await busyInCalendar(nd, nt)) return res.status(409).json({ ok: false, error: "taken" });
       const oldSlot = b.date + "T" + b.time, newSlot = nd + "T" + nt, prev = { date: b.date, time: b.time };
       if (!(await cmd(["HSETNX", "slots", newSlot, b.id]))) return res.status(409).json({ ok: false, error: "taken" });
       b.date = nd; b.time = nt; b.movedAt = new Date().toISOString(); b.moves = (b.moves || 0) + 1;
@@ -93,6 +95,7 @@ module.exports = async (req, res) => {
     if (!slotValid(rec.date, rec.time)) return res.status(400).json({ ok: false, error: "bad_slot" });
     if (!rec.service) return res.status(400).json({ ok: false, error: "invalid" });
 
+    if (await busyInCalendar(rec.date, rec.time)) return res.status(409).json({ ok: false, error: "taken" }); // время занято в Google Календаре
     rec.id = crypto.randomBytes(6).toString("hex"); rec.token = crypto.randomBytes(16).toString("hex");
     rec.status = "active"; rec.createdAt = new Date().toISOString(); rec.gcal = { status: "pending" };
     const slot = rec.date + "T" + rec.time;

@@ -3,7 +3,7 @@
 // Идемпотентность: id события детерминирован ("dg" + id записи), поэтому повторная обработка не создаёт дубликатов.
 const crypto = require("crypto");
 const { cmd, persistent } = require("./_store");
-const { DURATIONS, DEFAULT_DURATION_MIN, CALENDAR_TZ } = require("./_config");
+const { DURATIONS, DEFAULT_DURATION_MIN, CALENDAR_TZ, SLOTS, OFF_DAYS, DAYS_AHEAD, TZ_OFFSET_H } = require("./_config");
 const { almatyNow } = require("./_slots");
 const { sendText } = require("./_notify");
 
@@ -205,6 +205,47 @@ async function stats() {
   return { upcoming: up.length, synced: c("synced"), pending: c("pending"), failed: c("failed"), cancelled: all.filter((b) => b.status === "cancelled").length,
     problems: all.filter((b) => b.gcal && b.gcal.status === "failed").slice(0, 20).map((b) => ({ id: b.id, name: b.name, date: b.date, time: b.time, error: b.gcal.lastError, attempts: b.gcal.attempts })) };
 }
+// ---------- Занятое время из самого календаря (записи, добавленные вручную / с iPhone) ----------
+// Любое событие Google Календаря, пересекающее окно процедуры (начало слота + DEFAULT_DURATION_MIN), закрывает этот слот на сайте.
+// События самого сайта (dgBookingId) пропускаются: их слоты уже учтены в базе. Событие «Свободно», отменённые и событие на весь день не блокируют.
+// При любой ошибке Google возвращается последний удачный результат или пустой список: сайт не должен «падать» из-за календаря.
+let busyCache = { at: 0, list: [] };
+const localStr = (iso) => new Date(new Date(iso).getTime() + TZ_OFFSET_H * 36e5).toISOString().slice(0, 16);
+async function externalBusy(maxAgeMs) {
+  if (!configured()) return [];
+  if (Date.now() - busyCache.at < (maxAgeMs == null ? 45e3 : maxAgeMs)) return busyCache.list;
+  try {
+    const now = Date.now(), from = new Date(now - 864e5).toISOString(), to = new Date(now + (DAYS_AHEAD + 2) * 864e5).toISOString();
+    const out = new Set(); let pageToken = "";
+    for (let page = 0; page < 5; page++) {
+      const q = new URLSearchParams({ timeMin: from, timeMax: to, singleEvents: "true", orderBy: "startTime", maxResults: "2500", showDeleted: "false",
+        fields: "nextPageToken,items(status,transparency,start,end,extendedProperties/private/dgBookingId)" });
+      if (pageToken) q.set("pageToken", pageToken);
+      const r = await gcal("GET", "/events?" + q.toString());
+      if (r.status >= 300) throw httpErr(r);
+      for (const ev of r.json.items || []) {
+        if (ev.status === "cancelled" || ev.transparency === "transparent") continue;
+        if (ev.extendedProperties && ev.extendedProperties.private && ev.extendedProperties.private.dgBookingId) continue;
+        if (!ev.start || !ev.start.dateTime || !ev.end || !ev.end.dateTime) continue;
+        const es = localStr(ev.start.dateTime), ee = localStr(ev.end.dateTime);
+        for (let d = new Date(es.slice(0, 10) + "T00:00:00Z"); d.toISOString().slice(0, 10) <= ee.slice(0, 10); d = new Date(d.getTime() + 864e5)) {
+          const ds = d.toISOString().slice(0, 10);
+          if (OFF_DAYS.includes(d.getUTCDay())) continue;
+          for (const t of SLOTS) {
+            const ss = ds + "T" + t, se = addMin(ds, t, DEFAULT_DURATION_MIN).slice(0, 16);
+            if (es < se && ee > ss) out.add(ss);
+          }
+        }
+      }
+      pageToken = r.json.nextPageToken || ""; if (!pageToken) break;
+    }
+    busyCache = { at: Date.now(), list: [...out] };
+  } catch (e) {
+    console.error("[gcal] busy:", e.message);
+    busyCache = { at: Date.now() - 30e3, list: busyCache.list }; // повторная попытка через ~15 с, пока отдаём прошлый результат
+  }
+  return busyCache.list;
+}
 async function test() { const r = await gcal("GET", "/events?maxResults=1"); if (r.status < 300) return { ok: true }; throw httpErr(r); }
 
-module.exports = { configured, authUrl, handleCallback, connection, disconnect, redirectUri, reconcile, gsync, reconcileAll, stats, test, resetCache, eventBody, EID, dec };
+module.exports = { configured, authUrl, handleCallback, connection, disconnect, redirectUri, reconcile, gsync, reconcileAll, stats, test, externalBusy, resetCache, eventBody, EID, dec };
