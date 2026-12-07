@@ -25,7 +25,7 @@
     return api("list", "GET").then(function (r) {
       if (r.s === 401) { view(false); return; }
       if (!r.j.ok) { msg("Не удалось загрузить записи.", true); return; }
-      view(true); items = r.j.items || []; draw();
+      view(true); items = (r.j.items || []).concat((r.j.external || []).map(function (e) { return { id: e.id, name: e.title, phone: "", service: "", date: e.date, time: e.time, message: "", status: "active", external: true, endTime: e.endTime }; })); draw();
     }).catch(function () { msg("Нет связи с сервером.", true); });
   }
   function groups() {
@@ -48,12 +48,12 @@
   function card(b) {
     var c = el("div", "bk" + (b.status === "cancelled" ? " cx" : "")), i = el("div", "bi");
     c.appendChild(el("div", "bt", b.time));
-    var n = el("b", "", b.name); if (b.manual) n.appendChild(el("span", "tag", "с руки")); i.appendChild(n);
-    i.appendChild(el("span", "", b.service));
+    var n = el("b", "", b.name); if (b.external) n.appendChild(el("span", "tag", "из календаря")); if (b.manual) n.appendChild(el("span", "tag", "с руки")); i.appendChild(n);
+    if (b.external) i.appendChild(el("span", "", "до " + b.endTime + " · изменить можно в Google Календаре")); else i.appendChild(el("span", "", b.service));
     if (b.phone) { var s = el("span"), a = el("a", "", b.phone); a.href = "tel:" + b.phone.replace(/[^\d+]/g, ""); s.appendChild(a); i.appendChild(s); }
     if (b.message) i.appendChild(el("span", "", "«" + b.message + "»"));
     c.appendChild(i);
-    if (b.status !== "cancelled") {
+    if (b.status !== "cancelled" && !b.external) {
       var acts = el("div", "acts"), mv = el("button", "", "Перенести"), del = el("button", "del", "Отменить");
       mv.type = del.type = "button";
       mv.onclick = function () { editor(c, b); };

@@ -246,6 +246,33 @@ async function externalBusy(maxAgeMs) {
   }
   return busyCache.list;
 }
+
+// События календаря, созданные не сайтом (например, перенесённые из iPhone): для панели мастера, только чтение.
+let evCache = { at: 0, list: [] };
+async function externalEvents() {
+  if (!configured()) return [];
+  if (Date.now() - evCache.at < 30e3) return evCache.list;
+  try {
+    const now = Date.now(), out = []; let pageToken = "";
+    for (let page = 0; page < 5; page++) {
+      const q = new URLSearchParams({ timeMin: new Date(now - 30 * 864e5).toISOString(), timeMax: new Date(now + (DAYS_AHEAD + 2) * 864e5).toISOString(), singleEvents: "true", orderBy: "startTime", maxResults: "2500", showDeleted: "false",
+        fields: "nextPageToken,items(id,summary,status,transparency,start,end,extendedProperties/private/dgBookingId)" });
+      if (pageToken) q.set("pageToken", pageToken);
+      const r = await gcal("GET", "/events?" + q.toString());
+      if (r.status >= 300) throw httpErr(r);
+      for (const ev of r.json.items || []) {
+        if (ev.status === "cancelled" || ev.transparency === "transparent") continue;
+        if (ev.extendedProperties && ev.extendedProperties.private && ev.extendedProperties.private.dgBookingId) continue;
+        if (!ev.start || !ev.start.dateTime || !ev.end || !ev.end.dateTime) continue;
+        const es = localStr(ev.start.dateTime), ee = localStr(ev.end.dateTime);
+        out.push({ id: "g:" + String(ev.id || es), title: String(ev.summary || "Без названия").slice(0, 120), date: es.slice(0, 10), time: es.slice(11, 16), endTime: ee.slice(11, 16), endDate: ee.slice(0, 10) });
+      }
+      pageToken = r.json.nextPageToken || ""; if (!pageToken) break;
+    }
+    evCache = { at: Date.now(), list: out };
+  } catch (e) { console.error("[gcal] events:", e.message); evCache = { at: Date.now() - 20e3, list: evCache.list }; }
+  return evCache.list;
+}
 async function test() { const r = await gcal("GET", "/events?maxResults=1"); if (r.status < 300) return { ok: true }; throw httpErr(r); }
 
-module.exports = { configured, authUrl, handleCallback, connection, disconnect, redirectUri, reconcile, gsync, reconcileAll, stats, test, externalBusy, resetCache, eventBody, EID, dec };
+module.exports = { configured, authUrl, handleCallback, connection, disconnect, redirectUri, reconcile, gsync, reconcileAll, stats, test, externalBusy, externalEvents, resetCache, eventBody, EID, dec, enc };

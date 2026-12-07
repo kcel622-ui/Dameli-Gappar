@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
     if (action === "status") {
       if (req.method !== "GET") return res.status(405).json({ ok: false });
       const configured = g.configured();
-      return res.status(200).json({ ok: true, configured, weakKey: String(process.env.ADMIN_KEY || "").length < 16, storage: persistent || !process.env.VERCEL, redirectUri: g.redirectUri(req), connection: await g.connection(), stats: configured ? await g.stats() : null });
+      return res.status(200).json({ ok: true, configured, weakKey: String(process.env.ADMIN_KEY || "").length < 16, storage: persistent || !process.env.VERCEL, redirectUri: g.redirectUri(req), connection: await g.connection(), stats: configured ? await g.stats() : null, external: configured ? (await g.externalEvents()).filter((e) => e.date >= new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10)).length : 0 });
     }
     if (req.method !== "POST") return res.status(405).json({ ok: false });
     if (!g.configured() && action !== "disconnect") return res.status(409).json({ ok: false, error: "not_configured" });

@@ -8,7 +8,7 @@
 // Все изменения (кроме входа) требуют заголовок x-requested-with: dg — защита от подделки запроса с чужих сайтов.
 const crypto = require("crypto");
 const { cmd } = require("./_store");
-const { gsync } = require("./_google");
+const { gsync, externalEvents } = require("./_google");
 const { clientId, hit, adminCheck, clean, cleanMultiline, same } = require("./_guard");
 
 const COOKIE = "dg_panel", TTL = 8 * 3600;
@@ -45,7 +45,8 @@ module.exports = async (req, res) => {
 
     if (action === "list" && req.method === "GET") {
       const items = (await all()).map(pub).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-      return res.status(200).json({ ok: true, items });
+      const external = (await externalEvents().catch(() => [])).map((e) => ({ ...e, external: true }));
+      return res.status(200).json({ ok: true, items, external });
     }
     if (req.method !== "POST" || req.headers["x-requested-with"] !== "dg") return res.status(400).json({ ok: false, error: "bad_request" });
     const p = body(req);

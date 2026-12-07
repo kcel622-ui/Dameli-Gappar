@@ -25,7 +25,7 @@
     if (j.storage === false) msg(ERR.no_storage, true);
     $("#uri").textContent = "Redirect URI для Google Cloud: " + j.redirectUri;
     var s = j.stats, box = $("#stats"); box.innerHTML = "";
-    if (s) [["Будущих записей", s.upcoming], ["В календаре", s.synced], ["Ожидают", s.pending], ["С ошибкой", s.failed], ["Отменённых (история)", s.cancelled]].forEach(function (p) {
+    if (s) [["Будущих записей с сайта", s.upcoming], ["Событий из календаря", j.external || 0], ["В календаре", s.synced], ["Ожидают", s.pending], ["С ошибкой", s.failed], ["Отменённых (история)", s.cancelled]].forEach(function (p) {
       var d = document.createElement("div"), b = document.createElement("b"); b.textContent = p[1]; d.appendChild(b); d.appendChild(document.createTextNode(p[0])); box.appendChild(d); });
     var pr = $("#problems"); pr.innerHTML = "";
     ((s && s.problems) || []).forEach(function (p) { var d = document.createElement("div"); d.className = "prob"; var b = document.createElement("b"); b.textContent = p.name + " — " + p.date.split("-").reverse().join(".") + " " + p.time;
