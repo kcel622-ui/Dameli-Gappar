@@ -1,49 +1,38 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
+<script src="js/theme.js?v=4"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>DAMELI GAPPAR — Google Календарь</title>
+<meta name="theme-color" content="#f5efe8">
+<title>Google Календарь — DAMELI GAPPAR</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Cormorant+SC&family=Inter:wght@400&family=Montserrat:wght@500;600&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
-<style>
-.adm{max-width:780px;margin:0 auto;padding:44px 22px 90px}
-.adm h1{font:400 clamp(36px,7vw,54px)/1.1 var(--serif);margin:28px 0 6px}
-.adm .mut{color:var(--mut);font-size:14px}.adm .small{font-size:12px;word-break:break-all}
-.card{border:1px solid var(--line2);background:linear-gradient(160deg,rgba(201,164,106,.09),rgba(0,0,0,.2));padding:26px 28px;margin:22px 0;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.big{font:400 30px/1.15 var(--serif);margin:10px 0 4px}
-.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-.btns .btn{padding:14px 20px;gap:18px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0 18px}
-.stats div{border:1px solid var(--line);padding:12px 14px;font-size:12px;color:var(--mut)}
-.stats b{display:block;font:400 32px/1.1 var(--serif);color:var(--gold2)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;background:var(--mut)}
-.dot.ok{background:#8fbf7a;box-shadow:0 0 10px rgba(143,191,122,.6)}.dot.bad{background:#d9805f}
-#msg{min-height:22px;margin:10px 0;font-size:14px}#msg.good{color:#a9cf95}#msg.bad{color:#e59a84}
-.prob{border-top:1px solid var(--line);padding:10px 0;font-size:13px;color:var(--mut)}.prob b{color:var(--txt);font-weight:400}
-.adm .logo{display:inline-flex}
-.adm .btn:disabled{opacity:.38;cursor:not-allowed;pointer-events:none}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=4">
+<link rel="stylesheet" href="css/gallery.css?v=4">
+<link rel="stylesheet" href="css/panel.css?v=4">
 </head>
-<body>
-<main class="adm">
-  <a class="logo" href="/"><b>DAMELI GAPPAR</b><small>Эстетика взгляда</small></a>
-  <h1>Google Календарь</h1>
+<body class="panel-page adm-page">
+<header id="hd" class="s"><div class="wrap nav">
+  <a class="logo" href="/" aria-label="DAMELI GAPPAR, на главную"><i>D</i><span>DAMELI GAPPAR</span></a>
+  <span class="ptitle">Google Календарь</span>
+  <button class="themebtn" id="themeBtn" type="button" aria-label="Сменить тему">☾</button>
+  <a class="pill ghost" href="/panel.html" id="toPanel">Записи</a>
+</div></header>
+<main class="wrap pmain adm">
+  <div class="phead"><div><p class="eyebrow">Личный кабинет мастера</p><h1>Google Календарь</h1></div></div>
   <p class="mut">Записи с сайта автоматически попадают в календарь мастера. Эта страница видна только по ключу доступа.</p>
   <p id="msg" role="status"></p>
-
-  <section id="login" class="card">
+  <section id="login" class="pcard narrow">
     <label>Ключ доступа<input id="key" type="password" autocomplete="current-password" placeholder="ADMIN_KEY"></label>
     <button class="btn f" id="go" type="button">Войти <i>↗</i></button>
     <p class="err" id="lerr" role="alert"></p>
   </section>
 
   <div id="panel" hidden>
-    <section class="card">
+    <section class="pcard">
       <p class="eyebrow">Подключение</p>
       <p class="big" id="state"></p><p class="mut" id="since"></p>
       <div class="btns">
@@ -52,7 +41,7 @@
         <button class="btn o" id="disc" type="button">Отключить <i>×</i></button>
       </div>
     </section>
-    <section class="card">
+    <section class="pcard">
       <p class="eyebrow">Записи и синхронизация</p>
       <div class="stats" id="stats"></div>
       <button class="btn" id="sync" type="button">Синхронизировать будущие записи <i>↗</i></button>
