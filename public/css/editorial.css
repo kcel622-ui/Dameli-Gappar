@@ -1,0 +1,30 @@
+/* Редакционный слой: строки-«ленты», крупные цифры, огромный вордмарк и нижняя кнопка записи.
+   Палитра и шрифты прежние (тёмно-коричневый + золото); подключается после styles.css только на главной. */
+.mq{background:linear-gradient(90deg,#2b1c12,#3b2615,#2b1c12);color:var(--gold2);overflow:hidden;white-space:nowrap;padding:22px 0;border-top:1px solid rgba(201,164,106,.28)}
+.mq div{display:inline-flex;gap:38px;animation:mq 46s linear infinite;font:italic 400 clamp(1.5rem,3vw,2.3rem)/1.2 var(--serif)}
+.mq span:after{content:"✦";font-style:normal;font-size:.55em;margin-left:38px;color:var(--gold);vertical-align:middle}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+.stats{padding:clamp(64px,9vw,120px) 0;background:var(--bg2);border-block:1px solid var(--line)}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.sg>div{padding-top:26px;border-top:1px solid var(--gold)}
+.sg b{display:block;font:400 clamp(3.4rem,7.4vw,6.4rem)/1 var(--serif);background:linear-gradient(95deg,#b48a4c,#ecd4a4 45%,#b48a4c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sg span{display:block;margin-top:10px;color:var(--mut);font-size:14px}
+.sq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:end;margin-top:clamp(40px,6vw,76px)}
+.sq p{font:italic 400 clamp(1.5rem,3vw,2.4rem)/1.25 var(--serif);max-width:820px}
+
+.word{font:italic 400 clamp(5.5rem,25vw,21rem)/.8 var(--serif);letter-spacing:-.03em;margin:0;padding:50px 0 0 var(--px);color:rgba(201,164,106,.13);white-space:nowrap;overflow:hidden;user-select:none}
+
+.bar{display:none}
+.row:hover span{transform:translateX(10px);color:var(--gold2)}
+.row span{transition:transform .45s var(--ease),color .3s}
+
+@media(min-width:1181px){h1{font-size:clamp(94px,7.4vw,118px)}}
+@media(max-width:900px){.sg{grid-template-columns:repeat(2,minmax(0,1fr))}.sq{grid-template-columns:1fr}}
+@media(max-width:820px){
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  .bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 20px;background:rgba(28,18,12,.94);backdrop-filter:blur(12px);border:1px solid var(--gold);box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+  .bar span{font:400 15px/1 var(--serif);letter-spacing:2px}
+  .bar .btn{padding:14px 18px;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){.mq div{animation:none}}
