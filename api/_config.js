@@ -4,5 +4,8 @@ module.exports = {
   SLOTS: ["10:30", "13:00", "15:00", "17:00"], OFF_DAYS: [0, 6], DAYS_AHEAD: 90, TZ_OFFSET_H: 5 /* Алматы */,
   CALENDAR_TZ: "Asia/Almaty",
   DEFAULT_DURATION_MIN: 120,
+  // Допустимые услуги (должны совпадать с прайсом в public/js/main.js). Любое другое значение сервер отклоняет.
+  SERVICES: ["Классическое наращивание", "Объём 2D", "Объём 3D", "Объём 4D", "Объём 5D", "LED", "Mega volume", "Чужое снятие ресниц", "Консультация"],
+  MAX_ACTIVE_PER_PHONE: 3,
   DURATIONS: { "Консультация": 30, "Чужое снятие ресниц": 60 },
 };

@@ -12,7 +12,7 @@ function render(items){
   var media=document.createElement('div');media.className='gallery-media';
   var seal=document.createElement('span');seal.className='gallery-media-seal';seal.setAttribute('aria-hidden','true');seal.textContent='✦';media.appendChild(seal);
   if(x.type==='video'){var v=document.createElement('video');v.src=x.url;v.controls=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-label','Видео из портфолио мастера');media.appendChild(v)}
-  else{var a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Открыть фотографию в полном размере');var im=document.createElement('img');im.src=x.url;im.alt=esc(x.title||'Достижение мастера DAMELI GAPPAR');im.loading='lazy';a.appendChild(im);media.appendChild(a)}
+  else{var a=document.createElement('a');a.href=/^https:\/\/res\.cloudinary\.com\//.test(x.url||'')?x.url:'#';a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Открыть фотографию в полном размере');var im=document.createElement('img');im.src=x.url;im.alt=esc(x.title||'Достижение мастера DAMELI GAPPAR');im.loading='lazy';a.appendChild(im);media.appendChild(a)}
   card.appendChild(media);
   var hasCustom=x.metadataSet===true, title=hasCustom?(x.title||''):(x.title||defaultTitle(x)),description=hasCustom?(x.description||''):(x.description||defaultDescription(x)),label=hasCustom?(x.label||''):'ЗАСЛУГИ МАСТЕРА';
   var cap=document.createElement('div');cap.className='gallery-item-caption';

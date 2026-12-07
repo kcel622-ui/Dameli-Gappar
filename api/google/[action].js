@@ -2,6 +2,7 @@
 // status | connect | test | sync | disconnect
 const crypto = require("crypto");
 const g = require("../_google");
+const { adminCheck } = require("../_guard");
 const { persistent } = require("../_store");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const same = (a, b) => { a = Buffer.from(String(a || "")); b = Buffer.from(String(b || "")); return a.length === b.length && crypto.timingSafeEqual(a, b); };
@@ -22,13 +23,12 @@ module.exports = async (req, res) => {
       if (!s || !same(req.headers.authorization, "Bearer " + s)) return res.status(401).json({ ok: false });
       return res.status(200).json({ ok: true, ...(g.configured() ? await g.reconcileAll() : {}) });
     }
-    const key = process.env.ADMIN_KEY;
-    if (!key) return res.status(503).json({ ok: false, error: "admin_not_configured" });
-    if (!same(req.headers["x-admin-key"], key)) { await sleep(400); return res.status(401).json({ ok: false, error: "unauthorized" }); }
+    const auth = await adminCheck(req, req.headers["x-admin-key"]);
+    if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
     if (action === "status") {
       if (req.method !== "GET") return res.status(405).json({ ok: false });
       const configured = g.configured();
-      return res.status(200).json({ ok: true, configured, storage: persistent || !process.env.VERCEL, redirectUri: g.redirectUri(req), connection: await g.connection(), stats: configured ? await g.stats() : null });
+      return res.status(200).json({ ok: true, configured, weakKey: String(process.env.ADMIN_KEY || "").length < 16, storage: persistent || !process.env.VERCEL, redirectUri: g.redirectUri(req), connection: await g.connection(), stats: configured ? await g.stats() : null });
     }
     if (req.method !== "POST") return res.status(405).json({ ok: false });
     if (!g.configured() && action !== "disconnect") return res.status(409).json({ ok: false, error: "not_configured" });

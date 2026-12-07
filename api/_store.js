@@ -14,10 +14,17 @@ async function redis(args) {
 const load = () => { try { return JSON.parse(fs.readFileSync(FILE, "utf8")); } catch (e) { return {}; } };
 const store = (d) => { fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(d)); };
 
-// Команды Redis: HSETNX (атомарно занять слот), HSET, HGET, HDEL, HGETALL
+// Команды Redis: INCR, EXPIRE, GET, HSETNX (атомарно занять слот), HSET, HGET, HDEL, HGETALL
 async function cmd(a) {
   if (persistent) return redis(a);
-  const [c, k, f, v] = a, d = load(), h = (d[k] = d[k] || {});
+  const [c, k, f, v] = a, d = load();
+  if (c === "INCR" || c === "EXPIRE" || c === "GET") { // счётчики с временем жизни (ограничение частоты запросов), как в Redis
+    const m = (d.__ctr = d.__ctr || {}); let e = m[k];
+    if (c === "GET") return e && !(e.exp && e.exp < Date.now()) ? String(e.n) : null;
+    if (c === "INCR") { if (!e || (e.exp && e.exp < Date.now())) e = m[k] = { n: 0, exp: 0 }; e.n++; store(d); return e.n; }
+    if (e) { e.exp = Date.now() + (+f || 0) * 1000; store(d); } return e ? 1 : 0;
+  }
+  const h = (d[k] = d[k] || {});
   if (c === "HSETNX") { if (f in h) return 0; h[f] = v; store(d); return 1; }
   if (c === "HSET") { h[f] = v; store(d); return 1; }
   if (c === "HGET") return f in h ? h[f] : null;

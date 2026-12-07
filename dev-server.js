@@ -1,5 +1,6 @@
 // Локальный сервер без зависимостей: статика + /api/* (то же, что делает Vercel). Запуск: npm start
 const http = require("http"), fs = require("fs"), path = require("path");
+const PUB = path.join(__dirname, "public");
 const T = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".txt": "text/plain" };
 http.createServer((req, res) => {
   const u = new URL(req.url, "http://x"); let body = "";
@@ -13,8 +14,8 @@ http.createServer((req, res) => {
       res.json = (o) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
       return h(req, res);
     }
-    let f = path.join(__dirname, u.pathname === "/" ? "index.html" : decodeURIComponent(u.pathname));
-    if (!f.startsWith(__dirname) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end("Not found"); }
+    let f = path.join(PUB, u.pathname === "/" ? "index.html" : decodeURIComponent(u.pathname));
+    if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end("Not found"); }
     res.setHeader("Content-Type", T[path.extname(f)] || "application/octet-stream"); fs.createReadStream(f).pipe(res);
   });
 }).listen(process.env.PORT || 3000, () => console.log("http://localhost:" + (process.env.PORT || 3000)));

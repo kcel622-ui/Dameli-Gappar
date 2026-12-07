@@ -138,7 +138,7 @@ $("#cx").onclick=openMg;$("#mgc").onclick=closeM;
 // Заявки отправляются в serverless-функцию /api/booking (см. api/booking.js); если сервер недоступен — сохраняются в браузере.
 function save(rec){
   return fetch("/api/booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)})
-    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(r.status===409)return{s:"taken"};if(!r.ok)throw 0;return{s:"ok",id:j.id,token:j.token}})})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(r.status===409)return{s:"taken"};if(r.status===429)return{s:"limit",e:j.error};if(!r.ok)throw 0;return{s:"ok",id:j.id,token:j.token}})})
     .catch(function(){return{s:"local",id:"l"+Date.now().toString(36)}});
 }
 function resched(er){
@@ -164,9 +164,10 @@ fm.addEventListener("submit",function(e){
   if(mode!=="q"&&(!pick.d||!pick.t)){er.textContent="Выберите дату и время.";return}
   if(mode!=="q"&&taken(pick.d,pick.t)){er.textContent="Это время уже занято. Выберите другое.";pick.t="";renderCal();return}
   er.textContent="";var sb=$("#sb");sb.disabled=true;
-  var rec={type:mode==="q"?"question":"booking",name:n,phone:"+"+p,service:mode==="q"?"":f.get("service"),date:mode==="q"?"":pick.d,time:mode==="q"?"":pick.t,message:(f.get("msg")||"").trim(),status:"new",createdAt:new Date().toISOString()};
+  var rec={type:mode==="q"?"question":"booking",name:n,phone:"+"+p,service:mode==="q"?"":f.get("service"),date:mode==="q"?"":pick.d,time:mode==="q"?"":pick.t,message:(f.get("msg")||"").trim(),website:f.get("website")||"",status:"new",createdAt:new Date().toISOString()};
   save(rec).then(function(r){
     sb.disabled=false;
+    if(r.s==="limit"){er.textContent=r.e==="too_many_active"?"На этот номер уже оформлено максимальное число записей. Позвоните мастеру, чтобы записаться ещё.":"Слишком много попыток. Попробуйте позже или позвоните мастеру.";return}
     if(r.s==="taken"){er.textContent="Это время только что заняли. Выберите другое.";pick.t="";loadBooked().then(renderCal);return}
     if(mode!=="q"){writeMine(mine.concat([{id:r.id,token:r.token||"",d:rec.date,t:rec.time,service:rec.service,local:r.s==="local"}]))}
     show("ok");$("#cx").hidden=mode==="q";$("#wa").hidden=false;

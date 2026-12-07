@@ -8,6 +8,8 @@ const { notify } = require("./_notify");
 const { gsync, externalBusy } = require("./_google");
 const busyInCalendar = async (d, t) => (await externalBusy(15e3)).includes(d + "T" + t);
 const { slotValid } = require("./_slots");
+const { clientId, hit, clean, cleanMultiline } = require("./_guard");
+const { SERVICES, MAX_ACTIVE_PER_PHONE } = require("./_config");
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 const same = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 const body = (req) => { try { return typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {}; } catch (e) { return {}; } };
@@ -16,6 +18,7 @@ const freeSlot = async (slot, id) => { if ((await cmd(["HGET", "slots", slot])) 
 
 async function load(req) {
   const { id, token } = req.query || {};
+  if (await hit("tok:" + clientId(req), 20, 600)) return null; // подбор id/токена: не больше 20 попыток за 10 минут с одного адреса
   const raw = id && (await cmd(["HGET", "bookings", String(id)]));
   const b = raw && JSON.parse(raw);
   return b && token && same(b.token, token) ? { b, raw } : null;
@@ -82,10 +85,13 @@ module.exports = async (req, res) => {
     if (req.method !== "POST") { res.setHeader("Allow", "POST, PATCH, DELETE"); return res.status(405).json({ ok: false, error: "method_not_allowed" }); }
 
     // ---------- Новая запись / вопрос ----------
-    const b = body(req);
-    const rec = { type: b.type === "question" ? "question" : "booking", name: clip(b.name, 100).trim(), phone: clip(b.phone, 20).trim(),
-      service: clip(b.service, 120), date: clip(b.date, 10), time: clip(b.time, 5), message: clip(b.message, 1000).trim() };
-    if (rec.name.length < 2 || rec.phone.replace(/\D/g, "").length < 11) return res.status(400).json({ ok: false, error: "invalid" });
+    const b = body(req), ip = clientId(req);
+    if (clean(b.website, 50)) return res.status(200).json({ ok: true, id: "", token: "" }); // «ловушка» для роботов: скрытое поле заполняют только боты
+    if (await hit("book:h:" + ip, 8, 3600) || await hit("book:d:" + ip, 25, 86400)) return res.status(429).json({ ok: false, error: "too_many" });
+    const rec = { type: b.type === "question" ? "question" : "booking", name: clean(b.name, 100), phone: clip(b.phone, 20).replace(/[^\d+]/g, ""),
+      service: clip(b.service, 120), date: clip(b.date, 10), time: clip(b.time, 5), message: cleanMultiline(b.message, 1000) };
+    const digits = rec.phone.replace(/\D/g, "");
+    if (rec.name.length < 2 || digits.length < 11 || digits.length > 15) return res.status(400).json({ ok: false, error: "invalid" });
 
     if (rec.type === "question") {
       if (!rec.message) return res.status(400).json({ ok: false, error: "invalid" });
@@ -93,7 +99,12 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, notified: sent === true });
     }
     if (!slotValid(rec.date, rec.time)) return res.status(400).json({ ok: false, error: "bad_slot" });
-    if (!rec.service) return res.status(400).json({ ok: false, error: "invalid" });
+    if (!SERVICES.includes(rec.service)) return res.status(400).json({ ok: false, error: "invalid" });
+    { // не больше MAX_ACTIVE_PER_PHONE будущих активных записей на один номер (защита от «забивания» всех окон)
+      const flat = (await cmd(["HGETALL", "bookings"])) || [], today = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
+      let n = 0; for (let i = 1; i < flat.length; i += 2) { try { const x = JSON.parse(flat[i]); if (x.status !== "cancelled" && x.date >= today && String(x.phone).replace(/\D/g, "") === digits) n++; } catch (e) {} }
+      if (n >= MAX_ACTIVE_PER_PHONE && process.env.NODE_ENV !== "test") return res.status(429).json({ ok: false, error: "too_many_active" });
+    }
 
     if (await busyInCalendar(rec.date, rec.time)) return res.status(409).json({ ok: false, error: "taken" }); // время занято в Google Календаре
     rec.id = crypto.randomBytes(6).toString("hex"); rec.token = crypto.randomBytes(16).toString("hex");

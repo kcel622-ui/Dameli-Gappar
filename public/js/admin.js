@@ -9,7 +9,7 @@
   }
   function msg(t, bad) { var m = $("#msg"); m.textContent = t || ""; m.className = bad ? "bad" : "good"; }
   function view(on) { $("#login").hidden = on; $("#panel").hidden = !on; }
-  var ERR = { access_denied: "Доступ не был предоставлен (вы отменили согласие).", bad_state: "Ссылка подключения устарела. Нажмите «Подключить» ещё раз.", invalid_grant: "Google отклонил код. Попробуйте подключить ещё раз.", no_refresh_token: "Google не выдал постоянный доступ. Удалите доступ сайта на myaccount.google.com/permissions и подключите заново.", not_configured: "На сервере не заданы GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET." };
+  var ERR = { no_storage: "К сайту не подключена база данных Upstash Redis (Vercel → Storage). Без неё доступ к календарю не сохраняется.", access_denied: "Доступ не был предоставлен (вы отменили согласие).", bad_state: "Ссылка подключения устарела. Нажмите «Подключить» ещё раз.", invalid_grant: "Google отклонил код. Попробуйте подключить ещё раз.", no_refresh_token: "Google не выдал постоянный доступ. Удалите доступ сайта на myaccount.google.com/permissions и подключите заново.", not_configured: "На сервере не заданы GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET." };
   var fmtDate = function (iso) { try { return new Date(iso).toLocaleString("ru-RU", { timeZone: "Asia/Almaty", dateStyle: "long", timeStyle: "short" }); } catch (e) { return iso; } };
   var armed = false;
 
@@ -21,6 +21,8 @@
     $("#connect").firstChild.nodeValue = c.state === "connected" ? "Переподключить " : (c.state === "reauth" ? "Переподключить Google Календарь " : "Подключить Google Календарь ");
     $("#connect").disabled = !j.configured; $("#test").disabled = c.state !== "connected"; $("#sync").disabled = !j.configured; $("#disc").disabled = c.state === "not_connected";
     if (!j.configured) msg("На сервере не заданы GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET (см. README).", true);
+    if (j.weakKey) msg("Ключ ADMIN_KEY слишком короткий (меньше 16 знаков). Замените его на длинный случайный в Vercel → Environment Variables.", true);
+    if (j.storage === false) msg(ERR.no_storage, true);
     $("#uri").textContent = "Redirect URI для Google Cloud: " + j.redirectUri;
     var s = j.stats, box = $("#stats"); box.innerHTML = "";
     if (s) [["Будущих записей", s.upcoming], ["В календаре", s.synced], ["Ожидают", s.pending], ["С ошибкой", s.failed], ["Отменённых (история)", s.cancelled]].forEach(function (p) {
