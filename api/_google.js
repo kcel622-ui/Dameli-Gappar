@@ -2,7 +2,7 @@
 // Права: только calendar.events (управление событиями). Токены хранятся на сервере в зашифрованном виде (AES-256-GCM).
 // Идемпотентность: id события детерминирован ("dg" + id записи), поэтому повторная обработка не создаёт дубликатов.
 const crypto = require("crypto");
-const { cmd } = require("./_store");
+const { cmd, persistent } = require("./_store");
 const { DURATIONS, DEFAULT_DURATION_MIN, CALENDAR_TZ } = require("./_config");
 const { almatyNow } = require("./_slots");
 const { sendText } = require("./_notify");
@@ -155,7 +155,8 @@ const snap = (b) => JSON.stringify([b.status, b.date, b.time, b.service, b.name,
 
 // Приводит событие в календаре в соответствие с записью (создать / обновить / удалить). Безопасно вызывать сколько угодно раз.
 async function reconcile(id, opts = {}) {
-  if (!configured()) return { status: "skipped" };
+  if (!configured()) { console.error("[gcal] пропущено: не заданы GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / ADMIN_KEY"); return { status: "skipped" }; }
+  if (process.env.VERCEL && !persistent) console.error("[gcal] не подключена база Upstash Redis — токены календаря не сохраняются");
   const deadline = opts.deadline || Date.now() + 7000;
   let last = { status: "skipped" };
   for (let pass = 0; pass < 2; pass++) {
