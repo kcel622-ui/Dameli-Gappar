@@ -1,0 +1,48 @@
+process.env.NODE_ENV = "test";
+// Запуск: npm test — проверка панели мастера (вход по cookie, список, запись «с руки», перенос, отмена).
+const fs = require("fs"), path = require("path"), os = require("os"), ROOT = path.join(__dirname, "..");
+const DF = path.join(os.tmpdir(), "dg_admin_test.json"); process.env.DATA_FILE = DF; fs.rmSync(DF, { force: true });
+Object.assign(process.env, { ADMIN_KEY: "correct-horse-battery-staple-1234" }); delete process.env.GOOGLE_CLIENT_ID; delete process.env.TELEGRAM_BOT_TOKEN;
+global.fetch = async () => { throw new Error("network blocked in test"); };
+const cl = console.log; console.log = () => {}; const ce = console.error; console.error = () => {};
+const admin = require(ROOT + "/api/admin.js"), store = require(ROOT + "/api/_store.js");
+const R = () => ({ s: 0, h: {}, setHeader(k, v) { this.h[k] = v; }, status(c) { this.s = c; return this; }, json(o) { this.o = o; } });
+const call = async (req) => { const r = R(); await admin({ headers: {}, query: {}, ...req }, r); return r; };
+let pass = 0, total = 0; const ok = (c, m) => { total++; if (c) pass++; cl(c ? "PASS" : "FAIL", m); };
+const POST = (action, body, cookie, csrf = true) => ({ method: "POST", query: { action }, body, headers: { ...(cookie ? { cookie } : {}), ...(csrf ? { "x-requested-with": "dg" } : {}) } });
+
+(async () => {
+  let r = await call({ method: "GET", query: { action: "list" } });
+  ok(r.s === 401, "1. список без входа недоступен");
+  r = await call(POST("login", { key: "wrong" }));
+  ok(r.s === 401 && !r.h["Set-Cookie"], "2. неверный ключ: отказ, cookie не выдаётся");
+  r = await call(POST("login", { key: process.env.ADMIN_KEY }));
+  const sc = String(r.h["Set-Cookie"] || ""), cookie = sc.split(";")[0];
+  ok(r.s === 200 && /HttpOnly/.test(sc) && /Secure/.test(sc) && /SameSite=Strict/.test(sc), "3. вход: cookie HttpOnly + Secure + SameSite=Strict");
+  ok(!sc.includes(process.env.ADMIN_KEY), "4. сам ключ в cookie не попадает");
+  r = await call({ method: "GET", query: { action: "list" }, headers: { cookie: cookie.replace(/.$/, "0") } });
+  ok(r.s === 401, "5. подделанная cookie отвергается");
+  const exp = Math.floor(Date.now() / 1000) - 10, bad = "dg_panel=" + exp + "." + require("crypto").createHmac("sha256", process.env.ADMIN_KEY).update("panel:" + exp).digest("hex");
+  r = await call({ method: "GET", query: { action: "list" }, headers: { cookie: bad } });
+  ok(r.s === 401, "6. просроченная cookie отвергается");
+  r = await call(POST("add", { name: "Мария", service: "Объём 3D", date: "2027-01-12", time: "10:30" }, cookie, false));
+  ok(r.s === 400, "7. изменение без заголовка защиты от подделки запроса отклоняется");
+  r = await call(POST("add", { name: "Мария", phone: "", service: "Объём 3D", date: "2027-01-12", time: "10:30", message: "из тетради https://x.example" }, cookie));
+  const id = r.o && r.o.id; ok(r.s === 200 && id, "8. запись «с руки» создаётся (телефон не обязателен)");
+  r = await call(POST("add", { name: "Анна", service: "Объём 2D", date: "2027-01-12", time: "10:30" }, cookie));
+  ok(r.s === 409, "9. то же время дважды занять нельзя");
+  r = await call({ method: "GET", query: { action: "list" }, headers: { cookie } });
+  const it = (r.o.items || []).find((x) => x.id === id);
+  ok(r.s === 200 && it && it.manual && !/x\.example/.test(it.message) && !("token" in it), "10. список: запись видна, ссылки вырезаны, токен записи наружу не отдаётся");
+  r = await call(POST("move", { id, date: "2027-01-13", time: "13:00" }, cookie));
+  ok(r.s === 200 && (await store.cmd(["HGET", "slots", "2027-01-12T10:30"])) === null && (await store.cmd(["HGET", "slots", "2027-01-13T13:00"])) === id, "11. перенос освобождает старое время и занимает новое");
+  r = await call(POST("cancel", { id }, cookie));
+  ok(r.s === 200 && (await store.cmd(["HGET", "slots", "2027-01-13T13:00"])) === null, "12. отмена освобождает время");
+  r = await call(POST("add", { name: "Анна", service: "Объём 2D", date: "2027-01-13", time: "13:00" }, cookie));
+  ok(r.s === 200, "13. освободившееся время снова можно занять");
+  r = await call(POST("add", { name: "А", service: "", date: "bad", time: "99:99" }, cookie));
+  ok(r.s === 400, "14. неверные данные отклоняются");
+  r = await call(POST("logout", {}, cookie));
+  ok(r.s === 200 && /Max-Age=0/.test(String(r.h["Set-Cookie"])), "15. выход стирает cookie");
+  cl("\nИтого: " + pass + "/" + total); process.exit(pass === total ? 0 : 1);
+})();
