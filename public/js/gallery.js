@@ -7,8 +7,8 @@ function render(items){
  itemsCache=items||[];grid.innerHTML='';
  if(!itemsCache.length){grid.innerHTML='<div class="gallery-empty"><span>✧</span><h3>История достижений пополняется</h3><p>Здесь появятся награды, кубки и важные моменты профессионального пути мастера.</p></div>';$('#galleryCount').textContent='';buildAdmin();return}
  itemsCache.forEach(function(x,i){
-  var b=document.createElement('button');b.type='button';b.className='ph'+(x.type==='video'?' is-video':'');b.setAttribute('aria-label',(x.type==='video'?'Видео ':'Фото ')+(i+1)+' из '+itemsCache.length);
-  var im=document.createElement('img');im.src=thumb(x);im.alt='';im.decoding='async';im.width=240;im.height=240;if(i>11)im.loading='lazy';else im.setAttribute('fetchpriority',i<6?'high':'auto');
+  var b=document.createElement('button');b.type='button';b.className='ph mi'+(x.type==='video'?' is-video':'');b.setAttribute('aria-label',(x.type==='video'?'Видео ':'Фото ')+(i+1)+' из '+itemsCache.length);
+  var im=document.createElement('img');im.src=DG.plain(x);im.alt='';im.decoding='async';if(i>11)im.loading='lazy';else im.setAttribute('fetchpriority',i<6?'high':'auto');
   b.appendChild(im);
   if(x.type==='video'){var pl=document.createElement('span');pl.className='ph-play';pl.setAttribute('aria-hidden','true');pl.textContent='▶';b.appendChild(pl)}
   b.addEventListener('click',function(){openViewer(i,b)});

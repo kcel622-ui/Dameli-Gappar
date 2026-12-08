@@ -4,6 +4,7 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':
 var CLD=/^https:\/\/res\.cloudinary\.com\//;
 function tr(url,t){url=url||'';return CLD.test(url)&&url.indexOf('/upload/')>0?url.replace('/upload/','/upload/'+t+'/'):url}
 function thumb(x){return x.type==='video'?tr(x.url,'so_0,w_480,h_480,c_fill').replace(/\.[a-z0-9]+(\?.*)?$/i,'.jpg'):tr(x.url,'w_480,h_480,c_fill,q_auto,f_auto')}
+function plain(x){return x.type==='video'?thumb(x).replace(/w_480,h_480,c_fill/,'w_640,c_limit'):tr(x.url,'w_640,c_limit,q_auto,f_auto')}
 function full(x){return tr(x.url,'w_1800,q_auto,f_auto')}
 function capOf(x){return {kicker:x.metadataSet===true?(x.label||''):'',title:x.title||'',text:x.description||''}}
 /* ---------- полноэкранный просмотр как в «Фото» на iPhone ---------- */
@@ -56,5 +57,5 @@ strip.addEventListener('touchend',function(e){
  t0=null;
 },{passive:true});
 strip.addEventListener('dblclick',function(e){var im=slide(cur)&&slide(cur).querySelector('img');if(!im)return;if(z.s>1)resetZoom();else{z.s=2.5;z.x=(strip.clientWidth/2-e.clientX)*1.5;z.y=(strip.clientHeight/2-e.clientY)*1.5;clampPan();applyZoom()}});
-window.DG={thumb:thumb,full:full,esc:esc,open:openViewer};
+window.DG={plain:plain,thumb:thumb,full:full,esc:esc,open:openViewer};
 })();

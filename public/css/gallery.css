@@ -3,16 +3,16 @@
 .gallery-hero h1{font-size:clamp(2rem,6vw,3.6rem);margin:0}
 .gallery-hero .eyebrow{margin-bottom:8px}
 .gallery-content{padding:0 0 70px}
-/* сетка как в «Фото» на iPhone: квадраты вплотную, 3 в ряд */
-.ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;max-width:1240px;margin:0 auto}
-.ph{position:relative;display:block;padding:0;border:0;margin:0;aspect-ratio:1/1;overflow:hidden;background:var(--bg2);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ph img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .25s,transform .5s}
-.ph:active img{opacity:.8}
+/* мозаика: фото разной высоты колонками, без обрезки */
+.ph-grid{columns:2;column-gap:6px;max-width:1240px;margin:0 auto;padding:6px}
+.ph{position:relative;display:block;width:100%;padding:0;border:0;margin:0 0 6px;border-radius:12px;overflow:hidden;background:var(--bg2);cursor:pointer;break-inside:avoid;-webkit-tap-highlight-color:transparent}
+.ph img{display:block;width:100%;height:auto;min-height:90px;transition:opacity .25s,transform .5s}
+.ph:active img{opacity:.85}
 .ph:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;z-index:1}
-.ph-play{position:absolute;left:6px;bottom:6px;min-width:26px;height:26px;padding:0 8px;display:grid;place-items:center;border-radius:13px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;pointer-events:none}
+.ph-play{position:absolute;left:8px;bottom:8px;min-width:26px;height:26px;padding:0 8px;display:grid;place-items:center;border-radius:13px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;pointer-events:none}
 .ph-count{margin:22px 0 0;text-align:center;color:var(--mut);font-size:.9rem}
-@media(min-width:700px){.ph-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ph:hover img{transform:scale(1.04)}}
-@media(min-width:1100px){.ph-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:700px){.ph-grid{columns:3}.ph:hover img{transform:scale(1.03)}}
+@media(min-width:1100px){.ph-grid{columns:4}}
 /* полноэкранный просмотр */
 .viewer{position:fixed;top:0;left:0;width:100%;height:100vh;height:100dvh;z-index:200;background:#000;color:#fff;display:flex;flex-direction:column;touch-action:pan-x}
 .viewer[hidden]{display:none}
@@ -37,7 +37,7 @@ html.v-open,html.v-open body{overflow:hidden}
 .admin-thumb{width:84px;height:84px;object-fit:cover;margin:12px 0 0 12px;border-radius:10px}
 .admin-row .gallery-admin-editor{border-top:0;padding:12px 14px 14px 0}
 @media(max-width:560px){.admin-row{grid-template-columns:1fr}.admin-thumb{margin:12px 12px 0}.admin-row .gallery-admin-editor{padding:0 12px 14px}}
-.gallery-loading,.gallery-empty{grid-column:1/-1;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px;border-radius:26px;border:1px dashed var(--line);background:var(--card);color:var(--mut)}
+.gallery-loading,.gallery-empty{grid-column:1/-1;column-span:all;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px;border-radius:26px;border:1px dashed var(--line);background:var(--card);color:var(--mut)}
 .gallery-empty>span{font-size:34px;color:var(--rose);margin-bottom:12px}.gallery-empty h3{font-size:1.8rem;margin-bottom:8px;color:var(--ink)}.gallery-empty p{margin:0}
 .gallery-status{color:var(--mut);font-size:.9rem;margin-top:16px}
 .gallery-afterword{max-width:760px;margin:70px auto 0;text-align:center;padding-top:30px;border-top:1px solid var(--line)}
