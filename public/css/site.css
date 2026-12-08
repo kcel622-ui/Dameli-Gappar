@@ -219,9 +219,9 @@ footer{background:var(--foot);color:#f5efe8;padding:60px 0 calc(30px + env(safe-
 .fx{position:absolute;left:0;bottom:8%;width:58%;text-align:left;padding:20px 24px 18px;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;box-shadow:0 34px 60px -30px var(--shadow);transform:translateY(var(--y,0));transition:transform .2s linear;cursor:pointer;color:var(--ink);z-index:2;display:block;font:inherit}
 .fx-t{display:block;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
 .fx-w{display:block;height:2.5rem;overflow:hidden;margin:8px 0 12px}
-.fx-l{display:block;animation:fxs 12s cubic-bezier(.7,0,.2,1) infinite}
+.fx-l{display:block;animation:fxs 8s cubic-bezier(.7,0,.2,1) infinite}
 .fx-l b{display:block;height:2.5rem;line-height:2.5rem;font:italic 400 clamp(1.7rem,2.6vw,2.2rem)/2.5rem 'Playfair Display',serif;color:var(--acc);white-space:nowrap}
-@keyframes fxs{0%,12%{transform:translateY(0)}16.6%,29%{transform:translateY(-2.5rem)}33.3%,45.6%{transform:translateY(-5rem)}50%,62%{transform:translateY(-7.5rem)}66.6%,79%{transform:translateY(-10rem)}83.3%,95.5%{transform:translateY(-12.5rem)}100%{transform:translateY(-15rem)}}
+@keyframes fxs{0%,40%{transform:translateY(0)}50%,90%{transform:translateY(-2.5rem)}100%{transform:translateY(-5rem)}}
 .fx-bar{display:block;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
 .fx-bar i{display:block;height:100%;width:100%;background:var(--rose);transform-origin:left;animation:fxp 2s linear infinite}
 @keyframes fxp{from{transform:scaleX(0)}to{transform:scaleX(1)}}

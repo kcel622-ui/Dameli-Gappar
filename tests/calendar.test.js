@@ -40,7 +40,7 @@ const call = async (h, req) => { const r = Res(); await h(req, r); return r; };
 const post = (b) => call(booking, { method: "POST", body: b }), patch = (id, token, b) => call(booking, { method: "PATCH", query: { id, token }, body: b }), del = (id, token) => call(booking, { method: "DELETE", query: { id, token } });
 const adm = (action, method = "POST", key = "adm-secret") => call(act, { method, query: { action }, headers: { "x-admin-key": key, host: "dameli.example" } });
 const wd = (n) => { const d = new Date(Date.now() + 5 * 36e5 + 864e5); let k = 0; for (;;) { const w = d.getUTCDay(); if (w > 0 && w < 6) { if (k === n) return d.toISOString().slice(0, 10); k++; } d.setUTCDate(d.getUTCDate() + 1); } };
-const B = (date, time, x = {}) => ({ type: "booking", name: "Айгерим", phone: "+77001234567", service: "Объём 3D", date, time, message: "", ...x });
+const B = (date, time, x = {}) => ({ type: "booking", name: "Айгерим", phone: "+77001234567", service: "LED наращивание (любой объём)", date, time, message: "", ...x });
 const rec = async (id) => JSON.parse(await raw(["HGET", "bookings", id])); const slots = async () => (await raw(["HGETALL", "slots"])).filter((_, i) => i % 2 === 0);
 const live = () => [...G.events.values()].filter((e) => e.status !== "cancelled"); const tg = (s) => G.tg.filter((t) => t.includes(s)).length;
 let pass = 0, total = 0; const ok = (c, m) => { total++; if (c) pass++; cl((c ? "PASS " : "FAIL ") + m); };
@@ -78,7 +78,7 @@ const D = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(wd), fmt = (d) => d.split("-").reverse
   G.tg.length = 0; r = await post(B(D[1], "13:00", { message: "натуральный эффект" })); const B1 = r.o, ev = G.events.get("dg" + B1.id);
   ok(r.s === 200 && ev && live().length === 4, "5. новая запись появляется в Google Calendar");
   ok(ev.summary === "DAMELI GAPPAR — Айгерим", "   название: «DAMELI GAPPAR — Имя»");
-  ok(ev.description === `Имя клиента: Айгерим\nНомер телефона: +77001234567\nУслуга: Объём 3D\nДата: ${fmt(D[1])}\nВремя: 13:00\nКомментарий: натуральный эффект`, "   описание содержит имя, телефон, услугу, дату, время");
+  ok(ev.description === `Имя клиента: Айгерим\nНомер телефона: +77001234567\nУслуга: LED наращивание (любой объём)\nДата: ${fmt(D[1])}\nВремя: 13:00\nКомментарий: натуральный эффект`, "   описание содержит имя, телефон, услугу, дату, время");
   ok(ev.start.dateTime === D[1] + "T13:00:00" && ev.start.timeZone === "Asia/Almaty" && ev.end.timeZone === "Asia/Almaty" && ev.end.dateTime === D[1] + "T15:00:00", "   время 13:00, часовой пояс Asia/Almaty, длительность 120 мин");
   ok([...G.events.values()].every((e) => e.start.timeZone === "Asia/Almaty" && !/Z|\+/.test(e.start.dateTime)), "   у всех событий пояс Asia/Almaty, без UTC-смещений");
   const rr = await rec(B1.id); ok(rr.gcal.status === "synced" && rr.gcal.eventId === "dg" + B1.id, "   Event ID сохранён в записи, статус «synced»");

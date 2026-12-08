@@ -2,7 +2,7 @@
 "use strict";
 // Фото из макета: img/hero.jpg (670×760) и img/master.jpg (500×548).
 var IMG={hero:"img/hero-v2.jpg",master:"img/master.jpg"};
-var S=[["Классическое наращивание","13 000"],["Объём 2D","14 000"],["Объём 3D","15 000"],["Объём 4D","16 000"],["Объём 5D","17 000"],["LED","20 000"],["Mega volume","20 000"],["Чужое снятие ресниц","2000"]];
+var S=[["LED наращивание (любой объём)","20 000"],["Чужое снятие ресниц","2000"]];
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
 function setImg(id,u){if(u)$(id).style.backgroundImage="url('"+u+"')"}
 setImg("#imgHero",IMG.hero);setImg("#imgMaster",IMG.master);

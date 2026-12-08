@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); }, items = [], filter = "up", armed = null;
-  var SERVICES = ["Классическое наращивание", "Объём 2D", "Объём 3D", "Объём 4D", "Объём 5D", "LED", "Mega volume", "Чужое снятие ресниц", "Консультация"];
+  var SERVICES = ["LED наращивание (любой объём)", "Чужое снятие ресниц", "Консультация"];
   var ERR = { unauthorized: "Неверный ключ доступа.", too_many_attempts: "Слишком много попыток. Подождите 15 минут.", admin_not_configured: "На сервере не задан ADMIN_KEY.",
     taken: "Это время уже занято.", invalid: "Проверьте имя, процедуру, дату и время.", bad_slot: "Неверная дата или время.", cancelled: "Запись уже отменена.", too_many: "Слишком много запросов, подождите минуту." };
   function api(action, method, data) {

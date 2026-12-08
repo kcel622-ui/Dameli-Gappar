@@ -10,7 +10,7 @@ const store = require(ROOT + "/api/_store.js");
 const R = () => ({ s: 0, h: {}, setHeader(k, v) { this.h[k] = v; }, status(c) { this.s = c; return this; }, json(o) { this.o = o; }, end() {}, });
 const call = async (h, req) => { const r = R(); await h({ headers: {}, query: {}, ...req }, r); return r; };
 const nextWd = (n) => { const d = new Date(Date.now() + 5 * 36e5 + 864e5); let k = 0; for (;;) { const w = d.getUTCDay(); if (w > 0 && w < 6) { if (k === n) return d.toISOString().slice(0, 10); k++; } d.setUTCDate(d.getUTCDate() + 1); } };
-const B = (i, x = {}) => ({ type: "booking", name: "Айгерим", phone: "+7700123" + String(4000 + i), service: "Объём 3D", date: nextWd(Math.floor(i / 4)), time: ["10:30", "13:00", "15:00", "17:00"][i % 4], message: "", ...x });
+const B = (i, x = {}) => ({ type: "booking", name: "Айгерим", phone: "+7700123" + String(4000 + i), service: "LED наращивание (любой объём)", date: nextWd(Math.floor(i / 4)), time: ["10:30", "13:00", "15:00", "17:00"][i % 4], message: "", ...x });
 const ip = (a) => ({ "x-real-ip": a });
 let pass = 0, total = 0; const ok = (c, m) => { total++; if (c) pass++; cl(c ? "PASS" : "FAIL", m); };
 

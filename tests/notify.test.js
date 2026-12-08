@@ -18,7 +18,7 @@ const h=require(ROOT+"/api/booking.js");
 const R=()=>({s:0,setHeader(){},status(c){this.s=c;return this},json(o){this.o=o}});
 const post=async b=>{const r=R();await h({method:"POST",body:b},r);return r};
 const del=async(id,t)=>{const r=R();await h({method:"DELETE",query:{id,token:t}},r);return r};
-const B=(d,t,x={})=>({type:"booking",name:"Айгерим",phone:"+77001234567",service:"Объём 3D",date:d,time:t,message:"",...x});
+const B=(d,t,x={})=>({type:"booking",name:"Айгерим",phone:"+77001234567",service:"LED наращивание (любой объём)",date:d,time:t,message:"",...x});
 const nextWd=n=>{const d=new Date(Date.now()+5*36e5+864e5);let k=0;while(true){const w=d.getUTCDay();if(w>0&&w<6){if(k===n)return d.toISOString().slice(0,10);k++}d.setUTCDate(d.getUTCDate()+1)}};
 const D=[0,1,2,3,4,5].map(nextWd);const SAT=(()=>{const d=new Date(Date.now()+5*36e5+864e5);while(d.getUTCDay()!==6)d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)})();
 let pass=0,total=0;const ok=(c,m)=>{total++;if(c)pass++;cl(c?"PASS":"FAIL",m)};
@@ -33,7 +33,7 @@ const tgCalls=()=>calls.filter(c=>c.u.includes("api.telegram.org"));
  ok(r.s===200&&t.length===1,"2. успешная запись -> ровно 1 уведомление");
  const txt=t[0]&&t[0].b.text||"";console.log("---\n"+txt+"\n---");
  ok(t[0].b.chat_id===CHAT&&t[0].u===`https://api.telegram.org/bot${TOKEN}/sendMessage`,"   chat_id и токен взяты из переменных окружения");
- ok(["Айгерим","+7 700 123 45 67","Объём 3D",D[0].split("-").reverse().join("."),"13:00"].every(s=>txt.includes(s)),"   в тексте: имя, телефон, услуга, дата, время");
+ ok(["Айгерим","+7 700 123 45 67","LED наращивание (любой объём)",D[0].split("-").reverse().join("."),"13:00"].every(s=>txt.includes(s)),"   в тексте: имя, телефон, услуга, дата, время");
  ok(r.o.notified===true&&!JSON.stringify(r.o).includes(TOKEN),"   ответ клиенту не содержит токен Telegram");
  // 3 дубль слота
  calls=[];r=await post(B(D[0],"13:00",{name:"Другой"}));ok(r.s===409&&tgCalls().length===0,"3. занятый слот -> 409, уведомления нет");
@@ -46,7 +46,7 @@ const tgCalls=()=>calls.filter(c=>c.u.includes("api.telegram.org"));
  calls=[];const [c1,c2,c3]=await Promise.all([del(b1.id,b1.token),del(b1.id,b1.token),del(b1.id,b1.token)]);
  ok([c1,c2,c3].every(x=>x.s===200)&&tgCalls().length===1,"6. три одновременные отмены -> ровно 1 уведомление");
  const ct=tgCalls()[0].b.text;console.log("---\n"+ct+"\n---");
- ok(ct.includes("отменена")&&["Айгерим","+7 700 123 45 67","Объём 3D",D[0].split("-").reverse().join("."),"13:00"].every(s=>ct.includes(s)),"   в тексте отмены все 5 полей");
+ ok(ct.includes("отменена")&&["Айгерим","+7 700 123 45 67","LED наращивание (любой объём)",D[0].split("-").reverse().join("."),"13:00"].every(s=>ct.includes(s)),"   в тексте отмены все 5 полей");
  // 7 повторная отмена: запись остаётся в базе со статусом cancelled, второго уведомления нет
  calls=[];r=await del(b1.id,b1.token);ok(r.s===200&&r.o.already&&tgCalls().length===0,"7. повторная отмена -> без уведомления");
  const kept=JSON.parse(await orig(["HGET","bookings",b1.id]));ok(kept.status==="cancelled"&&kept.name==="Айгерим","   запись сохранена в базе со статусом cancelled (история не удаляется)");
