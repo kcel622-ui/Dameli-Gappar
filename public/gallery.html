@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="ru" data-theme="light">
 <head>
-<script src="js/theme.js?v=7"></script>
+<script src="js/theme.js?v=8"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Заслуги и профессиональные достижения мастера DAMELI GAPPAR — награды, признание и памятные моменты.">
 <meta name="theme-color" content="#f5efe8"><title>Портфолио — DAMELI GAPPAR</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=7">
-<link rel="stylesheet" href="css/gallery.css?v=7">
+<link rel="stylesheet" href="css/site.css?v=8">
+<link rel="stylesheet" href="css/gallery.css?v=8">
 </head><body class="gallery-page">
 <header id="hd"><div class="wrap nav">
   <a class="logo" href="/" aria-label="DAMELI GAPPAR, на главную"><i>D</i><span>DAMELI GAPPAR</span></a>
@@ -22,18 +22,18 @@
   <button class="burger" id="bg" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
 </div></header>
 <main class="gallery-main">
-<section class="gallery-hero"><div class="wrap"><p class="eyebrow">Портфолио</p><h1>Искусство <em>в деталях</em></h1><p class="lead">Путь мастерства, важные награды и моменты признания. За каждым достижением — талант, труд и любовь к своему делу.</p></div></section>
-<section class="gallery-content wrap"><div class="gallery-intro-panel"><span class="intro-emblem" aria-hidden="true">✧</span><div><p class="eyebrow">Профессионализм · опыт · признание</p><h2>Мастерство, отмеченное <em>достижениями</em></h2><p>Здесь собраны особенные моменты профессионального пути мастера: награды, кубки и признание. Это не просто памятные кадры — это часть истории DAMELI GAPPAR.</p></div><div class="intro-side-note"><b>01</b><span>История<br>достижений</span></div></div>
-<div class="gallery-heading"><div><p class="eyebrow">Профессиональный путь</p><h2>Заслуги мастера</h2></div><p>Каждая награда — символ усердия, постоянного развития и преданности своему делу.</p></div>
-<div id="galleryGrid" class="gallery-grid" aria-live="polite"><div class="gallery-loading">Загружаем портфолио…</div></div>
+<section class="gallery-hero"><div class="wrap"><p class="eyebrow">Портфолио</p><h1>Работы и <em>награды</em></h1></div></section>
+<section class="gallery-content"><div id="galleryGrid" class="ph-grid" aria-live="polite"><div class="gallery-loading">Загружаем портфолио…</div></div>
+<p id="galleryCount" class="ph-count"></p>
 <p id="galleryStatus" class="gallery-status" role="status"></p>
-<div class="gallery-afterword"><span aria-hidden="true">✦</span><p>За каждым достижением стоит большая работа, внимание к деталям и стремление становиться лучше.</p><small>DAMELI GAPPAR · BEAUTY &amp; PROFESSIONAL ART</small></div>
+<div class="wrap">
 <section class="upload-card" id="uploadCard"><div class="upload-intro"><p class="eyebrow">Доступ для мастера</p><h2>Дополнить историю достижений</h2><p>Добавляйте новые награды, памятные фотографии и видео. Загрузка доступна только мастеру по ключу администратора.</p></div>
 <div id="uploadLogin" class="upload-login"><label>Ключ администратора<input id="galleryKey" type="password" autocomplete="current-password" placeholder="Ключ доступа"></label><button class="btn f" id="galleryLogin" type="button">Открыть загрузку <i>↗</i></button><p id="uploadError" class="err" role="alert"></p></div>
-<div id="uploadPanel" hidden><p id="galleryAdminHint" class="gallery-admin-hint" hidden>Режим мастера включён: под каждой карточкой появились поля для изменения заголовка и описания, а также кнопка удаления.</p><label class="upload-drop" for="mediaFiles"><span class="upload-plus">＋</span><b>Выберите фото или видео</b><small>JPG, PNG, WEBP, MP4, MOV · до 50 МБ на файл</small><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" multiple></label><div id="selectedFiles" class="selected-files"></div><button class="btn f" id="uploadButton" type="button" disabled>Загрузить в портфолио <i>↗</i></button><p id="uploadStatus" class="upload-status" role="status"></p></div>
-</section></section></main>
+<div id="uploadPanel" hidden><p id="galleryAdminHint" class="gallery-admin-hint" hidden>Режим мастера включён: ниже, в разделе «Управление работами», можно изменить подпись и удалить работу.</p><label class="upload-drop" for="mediaFiles"><span class="upload-plus">＋</span><b>Выберите фото или видео</b><small>JPG, PNG, WEBP, MP4, MOV · до 50 МБ на файл</small><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" multiple></label><div id="selectedFiles" class="selected-files"></div><button class="btn f" id="uploadButton" type="button" disabled>Загрузить в портфолио <i>↗</i></button><p id="uploadStatus" class="upload-status" role="status"></p><h3 class="admin-title">Управление работами</h3><div id="adminList" class="admin-list"></div></div>
+</section></div></section></main>
+<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Просмотр портфолио"><div class="v-top"><button id="vClose" class="v-close" type="button">Закрыть</button><span id="vCount" class="v-count"></span></div><div id="vStrip" class="v-strip"></div><div id="vCap" class="v-cap"></div></div>
 <footer>
   <p class="word" aria-hidden="true">Dameli</p>
   <div class="wrap fr"><div><b>DAMELI GAPPAR</b><small>Эстетика вашего взгляда · Алматы</small></div><p class="eyebrow">НАРАЩИВАНИЕ РЕСНИЦ</p><a href="/">На главную ↑</a></div>
 </footer>
-<script src="js/gallery.js?v=7" defer></script></body></html>
+<script src="js/gallery.js?v=8" defer></script></body></html>
