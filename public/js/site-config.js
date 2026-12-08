@@ -12,7 +12,7 @@ window.DAMELI_SITE_CONFIG = {
     instagram: 'https://www.instagram.com/dameli_lashmaker',
     telegram: 'https://t.me/Dami_lash',
     hours: 'Ежедневно, по предварительной записи',
-    greeting: 'Буду рада ответить на ваши вопросы и помочь выбрать подходящий эффект.'
+    greeting: 'Буду рада ответить на ваши вопросы и помочь выбрать подходящую процедуру.'
   },
   location: {
     address: 'ул. Пушкина, 75, 1 этаж, Медеуский район, Алматы',
