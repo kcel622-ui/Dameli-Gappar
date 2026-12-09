@@ -4,11 +4,13 @@
 //   GET  /api/admin?action=list
 //   POST /api/admin?action=cancel  {id}
 //   POST /api/admin?action=add     {name, phone?, service, date, time, message?}   — запись «с руки»
+//   POST /api/admin?action=confirmpay {id}                                         — владелец подтверждает, что предоплата поступила
 //   POST /api/admin?action=move    {id, date, time}
 // Все изменения (кроме входа) требуют заголовок x-requested-with: dg — защита от подделки запроса с чужих сайтов.
 const crypto = require("crypto");
 const { cmd } = require("./_store");
 const { gsync, externalEvents } = require("./_google");
+const { notify } = require("./_notify");
 const { clientId, hit, adminCheck, sessionOk, setSession, startSession, clean, cleanMultiline } = require("./_guard");
 
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
@@ -17,7 +19,7 @@ const dateOk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(d + "T00:00:00Z"
 const timeOk = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 const save = (b) => cmd(["HSET", "bookings", b.id, JSON.stringify(b)]);
 const all = async () => { const flat = (await cmd(["HGETALL", "bookings"])) || [], out = []; for (let i = 1; i < flat.length; i += 2) { try { out.push(JSON.parse(flat[i])); } catch (e) {} } return out; };
-const pub = (b) => ({ id: b.id, name: b.name, phone: b.phone || "", service: b.service, date: b.date, time: b.time, message: b.message || "", status: b.status || "active", manual: !!b.manual, createdAt: b.createdAt });
+const pub = (b) => ({ id: b.id, name: b.name, phone: b.phone || "", service: b.service, date: b.date, time: b.time, message: b.message || "", status: b.status || "active", manual: !!b.manual, createdAt: b.createdAt, pay: b.pay ? { state: b.pay.state, amount: b.pay.amount, claimedAt: b.pay.claimedAt || null, paidAt: b.pay.paidAt || null } : null });
 const freeSlot = async (slot, id) => { if ((await cmd(["HGET", "slots", slot])) === id) await cmd(["HDEL", "slots", slot]); };
 
 module.exports = async (req, res) => {
@@ -35,7 +37,7 @@ module.exports = async (req, res) => {
     if (await hit("panel:" + clientId(req), 240, 600)) return res.status(429).json({ ok: false, error: "too_many" });
 
     if (action === "list" && req.method === "GET") {
-      const items = (await all()).map(pub).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      const items = (await all()).filter((b) => b.status !== "hold" && b.status !== "expired").map(pub).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
       const external = (await externalEvents().catch(() => [])).map((e) => ({ ...e, external: true }));
       return res.status(200).json({ ok: true, items, external });
     }
@@ -50,6 +52,19 @@ module.exports = async (req, res) => {
         await save(b); await freeSlot(b.date + "T" + b.time, b.id); await gsync(b.id);
       }
       return res.status(200).json({ ok: true });
+    }
+    if (action === "confirmpay") {
+      const raw = await cmd(["HGET", "bookings", clip(p.id, 40)]), b = raw && JSON.parse(raw);
+      if (!b || !b.pay) return res.status(404).json({ ok: false, error: "not_found" });
+      if (b.status !== "active") return res.status(409).json({ ok: false, error: b.status === "cancelled" ? "cancelled" : "not_claimed" });
+      if (b.pay.state === "paid") return res.status(200).json({ ok: true, already: true });
+      if (b.pay.state !== "review") return res.status(409).json({ ok: false, error: "not_claimed" });
+      const lock = b.id + ":paid";
+      if (!(await cmd(["HSETNX", "paylock", lock, new Date().toISOString()]))) return res.status(200).json({ ok: true, already: true }); // двойной клик: одно уведомление
+      b.pay.state = "paid"; b.pay.paidAt = new Date().toISOString();
+      try { await save(b); } catch (e) { await cmd(["HDEL", "paylock", lock]).catch(() => {}); throw e; }
+      const [sent] = await Promise.all([notify("prepaid", b), gsync(b.id)]);
+      return res.status(200).json({ ok: true, notified: sent === true });
     }
     if (action === "move") {
       const raw = await cmd(["HGET", "bookings", clip(p.id, 40)]), b = raw && JSON.parse(raw), nd = clip(p.date, 10), nt = clip(p.time, 5);

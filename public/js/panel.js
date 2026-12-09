@@ -4,7 +4,7 @@
   var $ = function (s) { return document.querySelector(s); }, items = [], filter = "up", armed = null;
   var SERVICES = ["LED наращивание (любой объём)", "Чужое снятие ресниц", "Консультация"];
   var ERR = { unauthorized: "Неверный ключ доступа.", too_many_attempts: "Слишком много попыток. Подождите 15 минут.", admin_not_configured: "На сервере не задан ADMIN_KEY.",
-    taken: "Это время уже занято.", invalid: "Проверьте имя, процедуру, дату и время.", bad_slot: "Неверная дата или время.", cancelled: "Запись уже отменена.", too_many: "Слишком много запросов, подождите минуту." };
+    taken: "Это время уже занято.", invalid: "Проверьте имя, процедуру, дату и время.", bad_slot: "Неверная дата или время.", cancelled: "Запись уже отменена.", not_claimed: "Клиент ещё не нажал «Я оплатил» или запись недоступна.", too_many: "Слишком много запросов, подождите минуту." };
   function api(action, method, data) {
     var o = { method: method || "POST", headers: { "x-requested-with": "dg" }, credentials: "same-origin" };
     if (data) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(data); }
@@ -37,6 +37,9 @@
   }
   function draw() {
     var g = groups(); $("#cUp").textContent = g.up.length; $("#cPast").textContent = g.past.length; $("#cCx").textContent = g.cx.length;
+    var pend = items.filter(function (b) { return b.pay && b.pay.state === "review" && b.status !== "cancelled"; }), box = $("#payBox"); box.innerHTML = "";
+    if (pend.length) { box.hidden = false; box.appendChild(el("h2", "", "Ждут проверки оплаты · " + pend.length)); box.appendChild(el("p", "paynote", "Проверьте поступление 5 000 ₸ в Kaspi и подтвердите. Пока вы не подтвердили, запись считается неоплаченной."));
+      pend.sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); }).forEach(function (b) { box.appendChild(card(b)); }); } else box.hidden = true;
     var list = $("#list"); list.innerHTML = ""; var arr = g[filter], last = "";
     if (!arr.length) { list.appendChild(el("div", "empty", filter === "up" ? "Предстоящих записей пока нет." : filter === "past" ? "Прошедших записей нет." : "Отменённых записей нет.")); return; }
     var perDay = {}; arr.forEach(function (b) { perDay[b.date] = (perDay[b.date] || 0) + 1; });
@@ -48,7 +51,7 @@
   function card(b) {
     var c = el("div", "bk" + (b.status === "cancelled" ? " cx" : "")), i = el("div", "bi");
     c.appendChild(el("div", "bt", b.time));
-    var n = el("b", "", b.name); if (b.external) n.appendChild(el("span", "tag", "из календаря")); if (b.manual) n.appendChild(el("span", "tag", "с руки")); i.appendChild(n);
+    var n = el("b", "", b.name); if (b.external) n.appendChild(el("span", "tag", "из календаря")); if (b.manual) n.appendChild(el("span", "tag", "с руки")); if (b.pay) n.appendChild(el("span", "tag " + (b.pay.state === "paid" ? "ok" : "warn"), b.pay.state === "paid" ? "Оплачено / Запись подтверждена" : "Ожидает проверки оплаты")); i.appendChild(n);
     if (b.external) i.appendChild(el("span", "", "до " + b.endTime + " · изменить можно в Google Календаре")); else i.appendChild(el("span", "", b.service));
     if (b.phone) { var s = el("span"), a = el("a", "", b.phone); a.href = "tel:" + b.phone.replace(/[^\d+]/g, ""); s.appendChild(a); i.appendChild(s); }
     if (b.message) i.appendChild(el("span", "", "«" + b.message + "»"));
@@ -62,6 +65,15 @@
         armed = null; del.disabled = true;
         api("cancel", "POST", { id: b.id }).then(function (r) { r.j.ok ? (msg("Запись отменена, время освобождено."), load()) : (del.disabled = false, msg(ERR[r.j.error] || "Не удалось отменить.", true)); });
       };
+      if (b.pay && b.pay.state === "review") {
+        var pay = el("button", "pay", "Подтвердить 5 000 ₸"), parm = false; pay.type = "button";
+        pay.onclick = function () {
+          if (!parm) { parm = true; pay.textContent = "Деньги поступили? Нажмите ещё раз"; pay.className = "pay arm"; setTimeout(function () { parm = false; pay.textContent = "Подтвердить 5 000 ₸"; pay.className = "pay"; }, 5000); return; }
+          pay.disabled = true;
+          api("confirmpay", "POST", { id: b.id }).then(function (r) { r.j.ok ? (msg("Предоплата подтверждена, запись подтверждена."), load()) : (pay.disabled = false, msg(ERR[r.j.error] || "Не удалось подтвердить.", true)); });
+        };
+        acts.appendChild(pay);
+      }
       acts.appendChild(mv); acts.appendChild(del); c.appendChild(acts);
     }
     return c;

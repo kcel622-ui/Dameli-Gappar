@@ -27,12 +27,14 @@ $$(".rv").forEach(function(el){io?io.observe(el):el.classList.add("in")});
 $$(".q button").forEach(function(b){b.addEventListener("click",function(){
   var q=b.parentNode,c=q.classList.toggle("c");b.setAttribute("aria-expanded",!c);$("i",b).textContent=c?"+":"−"})});
 // modal
-var md=$("#md"),fm=$("#fm"),mode="b",last=null;
+var md=$("#md"),fm=$("#fm"),mode="b",last=null,PAY_SVC=S[0][0]; // услуга с предоплатой (должна совпадать с PREPAY.service в api/_config.js; сумму и ссылку сервер присылает сам)
+function syncPay(){var on=mode==="b"&&sel.value===PAY_SVC;$("#pn").hidden=!on;$("#sb").firstChild.nodeValue=mode==="r"?"Перенести запись ":on?"Перейти к оплате ":"Отправить заявку "}
+sel.addEventListener("change",syncPay);
 function openM(m,svc){
   mode=m;last=document.activeElement;show("fm");fm.reset();pick={d:"",t:""};$("#er").textContent="";
   var q=m==="q",r=m==="r";$("#me").textContent=q?"Вопрос мастеру":r?"Перенос записи":"Запись";var mt=$("#mt");if(q||r){mt.className="mt plain";mt.textContent=q?"Задать вопрос":"Новое время записи"}else{mt.className="mt";mt.innerHTML='<span class="a">Свободные</span><span class="b">окошки</span>'}
   $("#ls").hidden=q;$("#lt").hidden=q;if(!q){var t=today();cal=new Date(+t.slice(0,4),+t.slice(5,7)-1,1);renderCal();loadBooked().then(renderCal)}$("#msg").required=q;$("#fields").hidden=r;$("#sb").firstChild.nodeValue=r?"Перенести запись ":"Отправить заявку ";
-  if(svc)sel.value=svc;
+  if(svc)sel.value=svc;syncPay();
   md.classList.add("on");document.body.style.overflow="hidden";if(innerWidth>820&&!r)setTimeout(function(){$("input[name=name]").focus()},350);
 }
 function closeM(){md.classList.remove("on");document.body.style.overflow="";if(last&&last.focus)last.focus()}
@@ -50,7 +52,7 @@ var fmtD=function(d){return d.split("-").reverse().join(".")};
 function nowA(){return new Date(Date.now()+TZ*36e5)}
 function today(){return nowA().toISOString().slice(0,10)}
 function isoPlus(n){return new Date(nowA().getTime()+n*864e5).toISOString().slice(0,10)}
-function readMine(){var a=[];try{a=JSON.parse(localStorage.getItem("dg_my")||"[]")}catch(e){}return a.filter(function(m){return m.d>=today()})}
+function readMine(){var a=[];try{a=JSON.parse(localStorage.getItem("dg_my")||"[]")}catch(e){}return a.filter(function(m){return m.d>=today()&&!(m.pay==="hold"&&m.until&&m.until+60000<Date.now())})}
 function writeMine(a){mine=a;try{localStorage.setItem("dg_my",JSON.stringify(a))}catch(e){}$("#myLink").hidden=!a.length}
 writeMine(readMine());
 function isOff(d){return OFF.indexOf(new Date(d+"T00:00:00Z").getUTCDay())>-1}
@@ -98,7 +100,7 @@ $("#lt").addEventListener("click",function(e){
   else if(b.dataset.t){pick.t=b.dataset.t}
   renderCal();
 });
-function show(v){["fm","ok","mg"].forEach(function(id){$("#"+id).hidden=id!==v})}
+function show(v){["fm","ok","mg","py"].forEach(function(id){$("#"+id).hidden=id!==v})}
 var resM=null;
 function openMg(){last=document.activeElement;$("#mge").textContent="";renderMg();show("mg");md.classList.add("on");document.body.style.overflow="hidden"}
 function renderMg(){
@@ -107,7 +109,9 @@ function renderMg(){
   mine.forEach(function(m){
     var d=document.createElement("div");d.className="it";d.innerHTML="<b></b><span></span><button class=\"btn mv\" type=\"button\">Перенести запись <i>↗</i></button><button class=\"btn o cn\" type=\"button\">Отменить запись <i>×</i></button>";
     $("b",d).textContent=m.service;$("span",d).textContent=fmtD(m.d)+", "+m.t;
-    var bt=$(".cn",d),armed=false;$(".mv",d).addEventListener("click",function(){resM=m;openM("r")});
+    var bt=$(".cn",d),armed=false,mvb=$(".mv",d);
+    if(m.pay==="hold"){$("span",d).textContent+=" · ожидает предоплаты";mvb.firstChild.nodeValue="Продолжить оплату ";mvb.addEventListener("click",function(){openPay(m)})}
+    else{if(m.pay==="review")$("span",d).textContent+=" · ждёт проверки оплаты";mvb.addEventListener("click",function(){resM=m;openM("r")})}
     bt.addEventListener("click",function(){
       if(!armed){armed=true;bt.firstChild.nodeValue="Подтвердить отмену ";return}
       bt.disabled=true;cancelBk(m).then(function(ok){if(ok){writeMine(mine.filter(function(x){return x.id!==m.id}));renderMg();$("#mge").textContent="Запись отменена, время снова доступно."}else{bt.disabled=false;armed=false;bt.firstChild.nodeValue="Отменить запись ";$("#mge").textContent="Не удалось отменить. Попробуйте ещё раз."}});
@@ -138,7 +142,7 @@ $("#cx").onclick=openMg;$("#mgc").onclick=closeM;
 // Заявки отправляются в serverless-функцию /api/booking (см. api/booking.js); если сервер недоступен — сохраняются в браузере.
 function save(rec){
   return fetch("/api/booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)})
-    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(r.status===409)return{s:"taken"};if(r.status===429)return{s:"limit",e:j.error};if(!r.ok)throw 0;return{s:"ok",id:j.id,token:j.token}})})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(r.status===409)return{s:"taken"};if(r.status===429)return{s:"limit",e:j.error};if(!r.ok)throw 0;return{s:"ok",id:j.id,token:j.token,pay:j.prepay}})})
     .catch(function(){return{s:"local",id:"l"+Date.now().toString(36)}});
 }
 function resched(er){
@@ -156,6 +160,33 @@ function resched(er){
       er.textContent="Не удалось перенести запись. Попробуйте ещё раз."})})
     .catch(function(){sb.disabled=false;er.textContent="Нет связи с сервером. Попробуйте ещё раз."});
 }
+// ---- предоплата через Kaspi Pay (обычная ссылка, без API): оплату подтверждает владелец вручную ----
+var payM=null,KASPI=/^https:\/\/pay\.kaspi\.kz\//;
+function hhmm(ms){return new Date(ms+TZ*36e5).toISOString().slice(11,16)}
+function openPay(m){
+  payM=m;last=last||document.activeElement;show("py");md.classList.add("on");document.body.style.overflow="hidden";
+  if(m.url&&KASPI.test(m.url))$("#kp").href=m.url;
+  $("#pyd").textContent=fmtD(m.d)+", "+m.t+(m.until?" · время закреплено за вами до "+hhmm(m.until):"");
+  $("#pye").textContent="";$("#pdn").disabled=false;
+}
+$("#pdn").addEventListener("click",function(){
+  var m=payM,er=$("#pye"),b=$("#pdn");if(!m)return;er.textContent="";b.disabled=true;
+  fetch("/api/booking?action=paid&id="+encodeURIComponent(m.id)+"&token="+encodeURIComponent(m.token),{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+      if(r.ok){m.pay="review";writeMine(mine.slice());show("ok");$("#cx").hidden=false;$("#wa").hidden=true;
+        $("#okt").textContent="Спасибо!";$("#okp").textContent="Мы получили информацию об оплате. Владелец проверит поступление средств и подтвердит вашу запись.";return}
+      b.disabled=false;
+      if(r.status===409&&j.error==="taken"){writeMine(mine.filter(function(x){return x.id!==m.id}));show("ok");$("#cx").hidden=true;$("#wa").hidden=false;
+        $("#okt").textContent="Это время уже занято";$("#okp").textContent="Время закреплено за вами на ограниченный срок и успело освободиться. Если вы уже оплатили, напишите мастеру в WhatsApp — вернём предоплату или подберём другое время.";
+        $("#wa").href="https://wa.me/77713665888?text="+encodeURIComponent("Здравствуйте! Я оплатил предоплату 5 000 ₸ на сайте за запись "+fmtD(m.d)+" "+m.t+", но время оказалось занято. Помогите, пожалуйста.");return}
+      if(r.status===403||r.status===409){writeMine(mine.filter(function(x){return x.id!==m.id}));er.textContent="Запись не найдена или уже отменена. Выберите время заново.";return}
+      er.textContent="Не удалось отправить. Попробуйте ещё раз."})})
+    .catch(function(){b.disabled=false;er.textContent="Нет связи с сервером. Попробуйте ещё раз."});
+});
+$("#pbk").addEventListener("click",function(){
+  var m=payM;if(!m)return;$("#pbk").disabled=true;
+  cancelBk(m).then(function(ok){$("#pbk").disabled=false;if(ok){writeMine(mine.filter(function(x){return x.id!==m.id}));closeM()}else $("#pye").textContent="Не удалось отказаться. Попробуйте ещё раз."});
+});
 fm.addEventListener("submit",function(e){
   e.preventDefault();if(mode==="r"){resched($("#er"));return}var f=new FormData(fm),n=(f.get("name")||"").trim(),p=(f.get("phone")||"").replace(/\D/g,""),er=$("#er");
   if(n.length<2){er.textContent="Пожалуйста, укажите имя.";return}
@@ -169,6 +200,10 @@ fm.addEventListener("submit",function(e){
     sb.disabled=false;
     if(r.s==="limit"){er.textContent=r.e==="too_many_active"?"На этот номер уже оформлено максимальное число записей. Позвоните мастеру, чтобы записаться ещё.":"Слишком много попыток. Попробуйте позже или позвоните мастеру.";return}
     if(r.s==="taken"){er.textContent="Это время только что заняли. Выберите другое.";pick.t="";loadBooked().then(renderCal);return}
+    if(mode!=="q"&&rec.service===PAY_SVC){ // услуга с предоплатой: сначала оплата, запись попадёт к мастеру после «Я оплатил»
+      if(r.s==="local"||!r.pay){er.textContent="Нет связи с сервером. Попробуйте ещё раз.";return}
+      var pm={id:r.id,token:r.token,d:rec.date,t:rec.time,service:rec.service,local:false,pay:"hold",until:Date.parse(r.pay.until),url:r.pay.url};
+      writeMine(mine.concat([pm]));openPay(pm);return}
     if(mode!=="q"){writeMine(mine.concat([{id:r.id,token:r.token||"",d:rec.date,t:rec.time,service:rec.service,local:r.s==="local"}]))}
     show("ok");$("#cx").hidden=mode==="q";$("#wa").hidden=false;
     $("#okt").textContent="Спасибо, "+n+"!";

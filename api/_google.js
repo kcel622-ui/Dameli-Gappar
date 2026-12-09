@@ -119,9 +119,9 @@ function addMin(date, time, min) {
 const dur = (service) => DURATIONS[service] || DEFAULT_DURATION_MIN;
 function eventBody(b) {
   return {
-    summary: `DAMELI GAPPAR — ${b.name}`,
+    summary: `DAMELI GAPPAR — ${b.name}` + (b.pay ? (b.pay.state === "paid" ? " · предоплата получена" : " · ждёт проверки оплаты") : ""),
     description: [`Имя клиента: ${b.name}`, `Номер телефона: ${b.phone}`, `Услуга: ${b.service}`, `Дата: ${b.date.split("-").reverse().join(".")}`, `Время: ${b.time}`,
-      ...(b.message ? [`Комментарий: ${b.message}`] : [])].join("\n"),
+      ...(b.pay ? [`Предоплата ${b.pay.amount} ₸: ${b.pay.state === "paid" ? "получена" : "ожидает проверки"}`] : []), ...(b.message ? [`Комментарий: ${b.message}`] : [])].join("\n"),
     start: { dateTime: `${b.date}T${b.time}:00`, timeZone: CALENDAR_TZ },
     end: { dateTime: addMin(b.date, b.time, dur(b.service)), timeZone: CALENDAR_TZ },
     status: "confirmed", // также «воскрешает» событие, если его случайно удалили вручную
@@ -151,7 +151,7 @@ async function remove(eid) {
   if (r.status < 300 || r.status === 404 || r.status === 410) return; // уже удалено — тоже успех
   throw httpErr(r);
 }
-const snap = (b) => JSON.stringify([b.status, b.date, b.time, b.service, b.name, b.phone, b.message]);
+const snap = (b) => JSON.stringify([b.status, b.date, b.time, b.service, b.name, b.phone, b.message, b.pay && b.pay.state]);
 
 // Приводит событие в календаре в соответствие с записью (создать / обновить / удалить). Безопасно вызывать сколько угодно раз.
 async function reconcile(id, opts = {}) {
@@ -161,7 +161,8 @@ async function reconcile(id, opts = {}) {
   let last = { status: "skipped" };
   for (let pass = 0; pass < 2; pass++) {
     const raw = await cmd(["HGET", "bookings", String(id)]); if (!raw) return { status: "missing" };
-    const b = JSON.parse(raw), g = b.gcal || {}, eid = EID(b.id), cancelled = b.status === "cancelled", sig = snap(b);
+    const b = JSON.parse(raw); if (b.status === "hold" || b.status === "expired") return { status: "skipped" }; // ещё не оплачено / не оплачено вовремя: в календаре события нет
+    const g = b.gcal || {}, eid = EID(b.id), cancelled = b.status === "cancelled", sig = snap(b);
     let out;
     try {
       await withRetry(() => (cancelled ? remove(eid) : upsert(b, g, eid)), deadline);
@@ -191,7 +192,7 @@ const isFuture = (b) => b.date + "T" + b.time >= almatyNow().toISOString().slice
 // Разовая (и повторяемая без вреда) синхронизация: будущие активные записи, которых нет в календаре, + недоудалённые отменённые.
 async function reconcileAll(opts = {}) {
   const deadline = Date.now() + (opts.budgetMs || 8500), res = { processed: 0, synced: 0, removed: 0, failed: 0, pending: 0, remaining: 0 };
-  const todo = (await allBookings()).filter((b) => (b.status === "cancelled" ? b.gcal && b.gcal.status !== "removed" : isFuture(b) && !(b.gcal && b.gcal.status === "synced")));
+  const todo = (await allBookings()).filter((b) => b.status !== "hold" && b.status !== "expired").filter((b) => (b.status === "cancelled" ? b.gcal && b.gcal.status !== "removed" : isFuture(b) && !(b.gcal && b.gcal.status === "synced")));
   for (const b of todo) {
     if (Date.now() > deadline - 1500) { res.remaining++; continue; }
     const r = await reconcile(b.id, { deadline }); res.processed++;
@@ -200,7 +201,7 @@ async function reconcileAll(opts = {}) {
   return res;
 }
 async function stats() {
-  const all = await allBookings(), up = all.filter((b) => b.status !== "cancelled" && isFuture(b));
+  const all = await allBookings(), up = all.filter((b) => b.status !== "cancelled" && b.status !== "hold" && b.status !== "expired" && isFuture(b));
   const c = (s) => up.filter((b) => (b.gcal ? b.gcal.status : "pending") === s).length;
   return { upcoming: up.length, synced: c("synced"), pending: c("pending"), failed: c("failed"), cancelled: all.filter((b) => b.status === "cancelled").length,
     problems: all.filter((b) => b.gcal && b.gcal.status === "failed").slice(0, 20).map((b) => ({ id: b.id, name: b.name, date: b.date, time: b.time, error: b.gcal.lastError, attempts: b.gcal.attempts })) };

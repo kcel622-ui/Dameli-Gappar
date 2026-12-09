@@ -6,12 +6,16 @@ const MASTER_PHONE = "77713665888";
 
 const fmtDate = (d) => String(d || "").split("-").reverse().join(".");
 const fmtPhone = (p) => { const d = String(p || "").replace(/\D/g, ""); return d.length === 11 ? `+${d[0]} ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : String(p || ""); };
+const money = (n) => String(n || 5000).replace(/\B(?=(\d{3})+$)/g, " ");
 const details = (r) => [`Имя: ${r.name}`, `Телефон: ${fmtPhone(r.phone)}`, `Услуга: ${r.service}`, `Дата: ${fmtDate(r.date)}`, `Время: ${r.time}`];
 
 const messages = {
   booked: (r) => ["✅ Новая запись — DAMELI GAPPAR", "", ...details(r), ...(r.message ? ["", "Комментарий: " + r.message] : [])].join("\n"),
-  cancelled: (r) => ["❌ Запись отменена — DAMELI GAPPAR", "", ...details(r), "", "Клиент отменил запись на сайте."].join("\n"),
+  cancelled: (r) => ["❌ Запись отменена — DAMELI GAPPAR", "", ...details(r), "", "Клиент отменил запись на сайте.", ...(r.pay && (r.pay.state === "review" || r.pay.state === "paid") ? ["", `Внимание: по этой записи ${r.pay.state === "paid" ? "получена" : "заявлена"} предоплата ${money(r.pay.amount)} ₸ — решите вопрос с возвратом или переносом.`] : [])].join("\n"),
   rescheduled: (r) => ["🔁 Запись перенесена — DAMELI GAPPAR", "", `Имя: ${r.name}`, `Телефон: ${fmtPhone(r.phone)}`, `Услуга: ${r.service}`, "", `Было: ${fmtDate(r.prev.date)} ${r.prev.time}`, `Стало: ${fmtDate(r.date)} ${r.time}`].join("\n"),
+  // Предоплата Kaspi (услуга «ЛЕД»)
+  ledBooked: (r) => ["Новая запись на ЛЕД.", `Клиент: ${r.name}`, `Телефон: ${fmtPhone(r.phone)}`, `Дата: ${fmtDate(r.date)}`, `Время: ${r.time}`, `Предоплата: ${money(r.pay && r.pay.amount)} ₸`, "Статус: Ожидает проверки", ...(r.message ? ["", "Комментарий: " + r.message] : [])].join("\n"),
+  prepaid: (r) => ["Предоплата получена!", `Клиент: ${r.name}`, `Сумма: ${money(r.pay && r.pay.amount)} ₸`, "Запись подтверждена", "", `Дата: ${fmtDate(r.date)}, ${r.time}`].join("\n"),
   question: (r) => ["💬 Вопрос с сайта — DAMELI GAPPAR", "", `Имя: ${r.name}`, `Телефон: ${fmtPhone(r.phone)}`, "", "Вопрос: " + r.message].join("\n"),
 };
 

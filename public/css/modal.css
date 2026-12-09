@@ -30,6 +30,8 @@
 .md .err{color:#e59a84;font-size:12px;min-height:18px;margin:-6px 0 10px}
 .md .bx .btn{width:100%;justify-content:space-between}
 .md .ok{text-align:center;padding:20px 0}
+.md .pn{margin:2px 0 14px;padding:13px 15px;border:1px solid var(--gold);border-radius:12px;background:rgba(201,164,106,.1);font-size:13.5px;line-height:1.5;color:var(--txt)}
+.md .py .btn{margin-bottom:10px}.md .py .pyd{font-size:13px;color:var(--gold);margin:-12px 0 20px}.md .py .pys{margin:6px 0 12px;font-size:13px}
 .md .ok p{color:var(--mut);font-size:14px;margin-bottom:26px}
 .md .it{border-top:1px solid var(--line);padding:16px 0;text-align:left}
 .md .it b{display:block;font:400 22px/1.2 var(--serif)}

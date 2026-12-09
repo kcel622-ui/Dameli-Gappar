@@ -4,6 +4,7 @@ const fs = require("fs"), path = require("path"), os = require("os"), ROOT = pat
 const DF = path.join(os.tmpdir(), "dg_gcal_test.json"); process.env.DATA_FILE = DF; fs.rmSync(DF, { force: true });
 Object.assign(process.env, { ADMIN_KEY: "adm-secret", SITE_URL: "https://dameli.example", GCAL_RETRY_MS: "1", TELEGRAM_BOT_TOKEN: "111:TGTOKEN", TELEGRAM_CHAT_ID: "42", CRON_SECRET: "cron-secret" });
 const store = require(ROOT + "/api/_store.js"); const raw = store.cmd;
+require(ROOT + "/api/_config.js").PREPAY.service = "(в этом тесте предоплата отключена)"; // предоплата — в tests/prepay.test.js
 const g = require(ROOT + "/api/_google.js"), booking = require(ROOT + "/api/booking.js"), act = require(ROOT + "/api/google/[action].js"), slotsApi = require(ROOT + "/api/slots.js");
 
 // ---------- фальшивые Google / OAuth / Telegram ----------

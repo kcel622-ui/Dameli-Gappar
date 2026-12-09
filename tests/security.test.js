@@ -5,6 +5,7 @@ delete process.env.NODE_ENV; process.env.ADMIN_KEY = "correct-horse-battery-stap
 delete process.env.GOOGLE_CLIENT_ID; process.env.CLOUDINARY_CLOUD_NAME = "c"; process.env.CLOUDINARY_API_KEY = "k"; process.env.CLOUDINARY_API_SECRET = "s";
 global.fetch = async () => { throw new Error("network blocked in test"); };
 const ce = console.error, cl = console.log; console.error = (...a) => { if (process.env.SEC_DEBUG) ce(...a); }; console.log = () => {};
+require(ROOT+"/api/_config.js").PREPAY.service="(в этом тесте предоплата отключена)"; // эти тесты проверяют обычную запись; предоплата — в tests/prepay.test.js
 const booking = require(ROOT + "/api/booking.js"), gallery = require(ROOT + "/api/gallery.js"), act = require(ROOT + "/api/google/[action].js"), g = require(ROOT + "/api/_guard.js");
 const store = require(ROOT + "/api/_store.js");
 const R = () => ({ s: 0, h: {}, setHeader(k, v) { this.h[k] = v; }, status(c) { this.s = c; return this; }, json(o) { this.o = o; }, end() {}, });

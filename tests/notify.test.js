@@ -14,6 +14,7 @@ global.fetch=async(u,o)=>{calls.push({u:String(u),b:o&&o.body&&JSON.parse(o.body
   if(mode==="403")return{ok:false,status:403,json:async()=>({ok:false,error_code:403,description:"Forbidden: bot can't initiate conversation"})};
   return{ok:true,status:200,json:async()=>({ok:true})}};
 let errs=[],logs=[];const ce=console.error,cl=console.log;console.error=(...a)=>errs.push(a.join(" "));console.log=(...a)=>logs.push(a.join(" "));
+require(ROOT+"/api/_config.js").PREPAY.service="(в этом тесте предоплата отключена)"; // эти тесты проверяют обычную запись; предоплата — в tests/prepay.test.js
 const h=require(ROOT+"/api/booking.js");
 const R=()=>({s:0,setHeader(){},status(c){this.s=c;return this},json(o){this.o=o}});
 const post=async b=>{const r=R();await h({method:"POST",body:b},r);return r};

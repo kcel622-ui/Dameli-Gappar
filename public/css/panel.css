@@ -50,3 +50,10 @@ label{display:grid;gap:7px;font-size:.82rem;color:var(--mut)}
 .adm .btn:disabled{opacity:.38;cursor:not-allowed;pointer-events:none}
 .pcard input[type=password]{max-width:100%}
 .adm .stats{background:none;padding:0;border:0}.adm .pcard>.btn{justify-self:start}
+
+/* предоплата Kaspi */
+.paybox{border:1px solid var(--acc);border-radius:24px;padding:18px 18px 8px;margin:0 0 22px;background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.paybox h2{margin:0 0 4px;font-size:1.35rem}.paybox .paynote{margin:0 0 14px;color:var(--mut);font-size:.9rem}
+.tag.warn{color:#9a5a10;border-color:#d9a65a;background:rgba(217,166,90,.14)}.tag.ok{color:#2c6b43;border-color:#8fc0a0;background:rgba(143,192,160,.16)}
+.acts .pay{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}.acts .pay.arm{background:#2c6b43;border-color:#2c6b43;color:#fff}
+.bi .tag.warn,.bi .tag.ok{display:table;margin:6px 0 4px;padding:4px 11px;border-radius:12px;line-height:1.35;letter-spacing:.08em}
