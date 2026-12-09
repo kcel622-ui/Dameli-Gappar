@@ -107,3 +107,6 @@
 .md .nt button:disabled,.md .ts button:disabled{color:#7a644f;cursor:not-allowed;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#d9805f}
 .md .nt button:disabled{border-color:transparent}
 .md .nt button:disabled:hover{color:#7a644f;border-color:transparent}
+
+.md .pn small{display:block;margin-top:6px;font-size:12.5px;color:var(--mut)}
+.md .py .pyr{font-size:12.5px;margin:-14px 0 20px}

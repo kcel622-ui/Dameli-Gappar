@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru" data-theme="light">
 <head>
-<script src="js/theme.js?v=15"></script>
+<script src="js/theme.js?v=16"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5efe8">
@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Cormorant+SC&family=Inter:wght@400&family=Forum&family=Marck+Script&family=Montserrat:wght@500;600&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=15">
-<link rel="stylesheet" href="css/modal.css?v=15">
+<link rel="stylesheet" href="css/site.css?v=16">
+<link rel="stylesheet" href="css/modal.css?v=16">
 </head>
 <body>
 <header id="hd"><div class="wrap nav">
@@ -182,12 +182,13 @@
       <label id="ls">Процедура<select name="service"></select></label>
       <label>Комментарий<textarea name="msg" id="msg"></textarea></label>
       </div>
-      <p class="pn" id="pn" role="note" hidden>Для подтверждения записи необходимо внести предоплату 5&nbsp;000&nbsp;₸ через Kaspi</p>
+      <p class="pn" id="pn" role="note" hidden>Для подтверждения записи необходимо внести предоплату 5&nbsp;000&nbsp;₸ через Kaspi.<br><small>Предоплата не возвращается, если запись отменена менее чем за сутки до визита.</small></p>
       <p class="err" id="er" role="alert"></p>
       <button class="btn f" type="submit" id="sb">Отправить заявку <i>↗</i></button>
     </form>
     <div class="ok py" id="py" hidden><p class="eyebrow">Предоплата</p><h3 id="pyt">Осталось оплатить 5&nbsp;000&nbsp;₸</h3>
       <p id="pyp">Для подтверждения записи необходимо внести предоплату 5&nbsp;000&nbsp;₸ через Kaspi.</p><p class="pyd" id="pyd"></p>
+      <p class="pyr">Предоплата не возвращается, если запись отменена менее чем за сутки до визита.</p>
       <a class="btn f" id="kp" href="https://pay.kaspi.kz/pay/bb9rkmds" target="_blank" rel="noopener noreferrer">Оплатить через Kaspi <i>↗</i></a>
       <p class="pys">Оплатили? Вернитесь на эту страницу и нажмите кнопку ниже.</p>
       <button class="btn" type="button" id="pdn">Я оплатил <i>✓</i></button><p class="err" id="pye" role="alert"></p>
@@ -199,7 +200,7 @@
 
 <script src="js/site-config.js" defer></script>
 <script src="js/contacts.js" defer></script>
-<script src="js/main.js?v=15" defer></script>
-<script src="js/hero.js?v=15" defer></script>
+<script src="js/main.js?v=16" defer></script>
+<script src="js/hero.js?v=16" defer></script>
 </body>
 </html>
