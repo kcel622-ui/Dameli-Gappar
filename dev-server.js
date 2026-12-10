@@ -1,7 +1,7 @@
 // Локальный сервер без зависимостей: статика + /api/* (то же, что делает Vercel). Запуск: npm start
 const http = require("http"), fs = require("fs"), path = require("path");
 const PUB = path.join(__dirname, "public");
-const T = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".txt": "text/plain" };
+const T = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".jpg": "image/jpeg", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".txt": "text/plain", ".xml": "application/xml" };
 http.createServer((req, res) => {
   const u = new URL(req.url, "http://x"); let body = "";
   req.on("data", (c) => (body += c));

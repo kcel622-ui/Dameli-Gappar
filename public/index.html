@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="dark">
 <head>
-<script src="js/theme.js?v=17"></script>
+<script src="js/lux-theme.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5efe8">
+<meta name="theme-color" content="#0d0b09">
 <title>DAMELI GAPPAR — наращивание ресниц в Алматы</title>
-<meta name="description" content="Наращивание ресниц в Алматы. Абсолютный чемпион Казахстана 2026. Онлайн-запись на удобное время.">
+<meta name="description" content="Наращивание ресниц в Алматы у мастера Dameli Gappar, абсолютного чемпиона Казахстана 2026. Индивидуальный подбор эффекта, изгиба и объёма. Онлайн-запись на свободное окошко.">
 <link rel="canonical" href="https://dameligappar.kz/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="DAMELI GAPPAR"><meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://dameligappar.kz/">
@@ -17,163 +17,283 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Cormorant+SC&family=Inter:wght@400&family=Forum&family=Marck+Script&family=Montserrat:wght@500;600&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=17">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="preload" as="image" href="img/dameli-champion-900.webp" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="css/lux.css?v=5">
 <link rel="stylesheet" href="css/modal.css?v=17">
 </head>
-<body>
+<body class="lux">
+<a class="skip" href="#portfolio">Перейти к содержимому</a>
+
 <header id="hd"><div class="wrap nav">
-  <a class="logo" href="#top" aria-label="DAMELI GAPPAR, наверх"><i>D</i><span>DAMELI GAPPAR</span></a>
+  <a class="logo" href="#top" aria-label="DAMELI GAPPAR, наверх"><b>Dameli Gappar</b><small>lash atelier</small></a>
   <nav class="links" id="mn" aria-label="Разделы">
-    <a href="#services">Услуги и цены</a><a href="#master">Мастер</a><a href="/gallery.html">Портфолио</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a><a href="#" id="myLink" hidden>Моя запись</a>
-    <a href="#booking" class="pill mo" data-book style="display:none">Записаться</a>
+    <a href="#portfolio"><i>01</i>Портфолио</a><a href="#approach"><i>02</i>Подход</a><a href="#services"><i>03</i>Услуги</a><a href="#master"><i>04</i>Мастер</a><a href="#faq"><i>05</i>Вопросы</a><a href="#contacts"><i>06</i>Контакты</a><a href="#" id="myLink" hidden><i>✦</i>Моя запись</a>
+    <a href="#booking" class="bt bt-gold mo" data-book>Записаться онлайн<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="menu-foot"><a href="https://wa.me/77713665888" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/dameli_lashmaker" target="_blank" rel="noopener noreferrer">Instagram</a><a href="tel:+77713665888">+7 771 366 58 88</a></p>
   </nav>
-  <button class="themebtn" id="themeBtn" type="button" aria-label="Сменить тему">☾</button>
-  <button class="pill nav-cta" data-book>Записаться</button>
-  <button class="burger" id="bg" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+  <div class="nav-r">
+    <button class="themebtn" id="themeBtn" type="button" aria-label="Сменить тему"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
+    <button class="bt bt-line nav-cta" type="button" data-book>Записаться<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button class="burger" id="bg" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mn"><span></span><span></span></button>
+  </div>
 </div></header>
 
 <main id="top">
-<section class="hero"><div class="wrap">
-  <div class="hl">
-    <a class="chip rise" href="#master"><b>10 лет</b>Абсолютный чемпион Казахстана 2026</a>
-    <h1 class="rise d1">Ваш взгляд. <em>Ваше искусство.</em></h1>
-    <p class="lead rise d2">Наращивание ресниц, которое подчёркивает характер. Деликатно, невесомо, именно о вас.</p>
-    <div class="cta rise d3"><button class="pill" data-book>Подчеркнуть свой взгляд <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a href="#services" class="pill ghost">Выбрать процедуру</a></div>
+<!-- ═════════ ПЕРВЫЙ ЭКРАН ═════════ -->
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker ld" style="--ld:.15s"><span class="ln-s" aria-hidden="true"></span>Lash atelier · Алматы</p>
+      <h1 id="h1"><span class="sr">DAMELI GAPPAR — наращивание ресниц в Алматы. </span><span class="l"><span class="ld-up" style="--ld:.25s">Твой взгляд —</span></span><span class="l"><span class="ld-up" style="--ld:.4s">моё <em>искусство</em></span></span></h1>
+      <p class="lead ld" style="--ld:.65s">Наращивание ресниц с индивидуальным подбором эффекта, изгиба и&nbsp;объёма. Бережно, аккуратно и&nbsp;под&nbsp;форму именно ваших глаз.</p>
+      <div class="cta ld" style="--ld:.8s">
+        <button class="bt bt-gold" type="button" data-book>Записаться онлайн<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <a class="link-a" href="#portfolio">Смотреть работы<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+      </div>
+    </div>
+    <figure class="hero-vis ld-frame">
+      <div class="frame" data-par="-0.06"><div class="pi">
+        <picture><source type="image/webp" srcset="img/dameli-champion-600.webp 600w, img/dameli-champion-900.webp 900w" sizes="(max-width: 900px) 92vw, 42vw"><img src="img/dameli-champion-900.jpg" srcset="img/dameli-champion-600.jpg 600w, img/dameli-champion-900.jpg 900w" sizes="(max-width: 900px) 92vw, 42vw" width="900" height="983" alt="Dameli Gappar в короне с чемпионским кубком" fetchpriority="high" decoding="async"></picture>
+      </div></div>
+      <span class="frame-line" aria-hidden="true"></span>
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 160 160"><defs><path id="sealPath" d="M80 80m-62 0a62 62 0 1 1 124 0a62 62 0 1 1-124 0"/></defs><text><textPath href="#sealPath">Абсолютный чемпион Казахстана · 2026 · </textPath></text></svg>
+        <span><b>2026</b><small>чемпион</small></span>
+      </div>
+      <figcaption class="cap"><span>Dameli Gappar</span><span>Lashmaker · технолог · преподаватель</span></figcaption>
+      <p class="vtext" aria-hidden="true">Абсолютный чемпион Казахстана 2026</p>
+    </figure>
   </div>
-  <div class="stage rise d4">
-    <div class="arch px" data-k="-10"><div class="ph" id="imgHero" role="img" aria-label="Мастер DAMELI GAPPAR"></div></div>
-    <button class="fx px" data-k="14" type="button" data-book aria-label="Выбрать процедуру и записаться">
-      <span class="fx-t">Процедура на выбор</span>
-      <span class="fx-w" aria-hidden="true"><span class="fx-l"><b>LED</b><b>Чужое снятие</b><b>LED</b></span></span>
-      <span class="fx-bar" aria-hidden="true"><i></i></span>
-      <span class="fx-go" aria-hidden="true">Записаться →</span>
-    </button>
-    <i class="ring" aria-hidden="true"><u></u></i>
-    <div class="badge px" data-k="22"><svg viewBox="0 0 132 132" aria-hidden="true"><defs><path id="bc" d="M66 66m-52 0a52 52 0 1 1 104 0a52 52 0 1 1-104 0"/></defs><text font-size="10.5" letter-spacing="2.6" font-family="Manrope"><textPath href="#bc">АБСОЛЮТНЫЙ ЧЕМПИОН КАЗАХСТАНА 2026 ·</textPath></text></svg><div><b>10</b><small>лет опыта</small></div></div>
-    <i class="sp s1" aria-hidden="true"></i><i class="sp s2" aria-hidden="true"></i><i class="sp s3" aria-hidden="true"></i><i class="sp s4" aria-hidden="true"></i>
+  <div class="wrap hero-foot ld" style="--ld:1.05s">
+    <a class="scroll-cue" href="#portfolio" aria-label="Прокрутить к портфолио"><span aria-hidden="true"></span>Листайте</a>
+    <ul class="facts" aria-label="Достижения мастера">
+      <li><b>10</b>лет в lash-индустрии</li><li><b>13</b>чемпионских кубков</li><li><b>3</b>титула Grand Prix</li>
+    </ul>
   </div>
-</div>
-<div class="mq" aria-hidden="true"><div><span>LED наращивание (любой объём)</span><span>Чужое снятие ресниц</span><span>Консультация</span><span>LED наращивание (любой объём)</span><span>Чужое снятие ресниц</span><span>Консультация</span><span>LED наращивание (любой объём)</span><span>Чужое снятие ресниц</span><span>Консультация</span><span>LED наращивание (любой объём)</span><span>Чужое снятие ресниц</span><span>Консультация</span></div></div>
 </section>
 
-<section class="art"><div class="wrap">
-  <div class="head"><div><p class="eyebrow rv">01 / Наша философия</p><h2 class="rv">Не больше. <em>Точнее.</em></h2></div><p class="lead rv">Красивое наращивание начинается с вас. Форма глаз, ваши привычки и ощущение себя — основа для создания гармоничного взгляда.</p></div>
-  <div class="svc">
-    <div class="sv rv"><span class="n">01</span><h3>Естественность</h3><p>Деликатный акцент на том, что уже красиво. Лёгкий объём для каждого дня.</p><span class="go" aria-hidden="true">↗</span></div>
-    <div class="sv rv"><span class="n">02</span><h3>Выразительность</h3><p>Глубина и чёткая линия ресниц. Когда хочется чуть больше характера.</p><span class="go" aria-hidden="true">↗</span></div>
-    <div class="sv rv"><span class="n">03</span><h3>Индивидуальность</h3><p>Изгиб, длина и объём в гармонии с вашими чертами и настроением.</p><span class="go" aria-hidden="true">↗</span></div>
-  </div>
-</div></section>
+<div class="mq" aria-hidden="true"><div class="mq-t">
+  <span>Классика</span><span><em>Объём</em></span><span>Эффекты</span><span><em>Изгибы</em></span><span>Индивидуальный подбор</span><span><em>LED наращивание</em></span>
+  <span>Классика</span><span><em>Объём</em></span><span>Эффекты</span><span><em>Изгибы</em></span><span>Индивидуальный подбор</span><span><em>LED наращивание</em></span>
+</div></div>
 
-<section class="price" id="services"><div class="wrap pgrid">
-  <div class="pl">
-    <p class="eyebrow rv">02 / Услуги и цены</p>
-    <h2 class="rv">Ваш идеальный <em>акцент</em></h2>
-    <p class="lead rv">LED наращивание любого объёма и аккуратное снятие чужого наращивания. Длина, изгиб и объём подбираются индивидуально перед процедурой.</p>
-    <div class="note rv"><b>Красота — в деталях</b><p>Длину, изгиб и насыщенность обсудим на консультации.</p><button class="pill" data-book>Записаться</button></div>
-  </div>
-  <div class="pr rv"><div class="th"><span>ПРОЦЕДУРА</span><span>СТОИМОСТЬ</span></div><div id="rows"></div></div>
-</div></section>
-
-<section class="stats"><div class="wrap">
-  <div class="st">
-    <div class="rv"><b>10</b><span>лет в lash-индустрии</span></div>
-    <div class="rv"><b>3</b><span>титула GRAND PRIX</span></div>
-    <div class="rv"><b>13</b><span>чемпионских кубков</span></div>
-    <div class="rv"><b>50+</b><span>профессиональных обучений</span></div>
-  </div>
-  <div class="quote"><p class="rv">Абсолютный чемпион Казахстана 2026, участница международных чемпионатов QUEEN LASH 2025 и 2026.</p><a class="pill ghost rv" href="/gallery.html">Портфолио работ</a></div>
-</div></section>
-
-<section class="master" id="master"><div class="wrap mgrid">
-  <div class="mp rv"><div class="arch2"><div class="ph" id="imgMaster" role="img" aria-label="Мастер DAMELI GAPPAR"></div></div><div class="cap"><span>DAMELI GAPPAR</span><span>PERSONAL BEAUTY EXPERIENCE</span></div></div>
-  <div class="mi rv" style="--d:.12s">
-    <p class="eyebrow">03 / Ваш мастер</p>
-    <h2>Абсолютный чемпион Казахстана по наращиванию ресниц <em>2026</em></h2>
-    <q>«Твой взгляд&nbsp;— моё&nbsp;искусство».</q>
-    <div class="about">
-      <h3>✨ Давайте знакомиться!</h3>
-      <p>Меня зовут DAMELI GAPPAR — я Lashmaker, технолог и преподаватель с 10-летним опытом в индустрии наращивания ресниц.</p>
-      <p>За моей спиной не просто годы работы, а постоянное развитие, профессиональный рост, тысячи часов практики и любовь к своему делу.</p>
-      <h4>🏆 Мои профессиональные регалии:</h4>
-      <ul class="regalia">
-        <li>10 лет в lash-индустрии.</li>
-        <li>3 титула GRAND PRIX.</li>
-        <li>13 чемпионских кубков.</li>
-        <li>Участница международных чемпионатов QUEEN LASH 2025 и QUEEN LASH 2026.</li>
-        <li>Абсолютный чемпион Казахстана 2026.</li>
-        <li>Более 50 профессиональных обучений и повышений квалификации.</li>
-        <li>Скоростной мастер по наращиванию ресниц.</li>
-        <li>Lashmaker-технолог и преподаватель.</li>
-      </ul>
-      <p>Для меня наращивание ресниц — это не просто профессия. Это искусство, точность, скорость, эстетика и постоянное стремление к совершенству.</p>
-      <p>Я ценю качество, уважаю труд мастера и верю, что настоящему профессионалу всегда есть куда расти.</p>
-      <p>Моя цель — не просто создавать красивые ресницы, а повышать стандарты мастерства и передавать свой опыт другим мастерам.</p>
-      <p>Добро пожаловать в мой мир красоты и профессионализма! 🤍</p>
-      <p class="sign"><b>DAMELI GAPPAR</b><span>LASHMAKER | TECHNOLOGIST | EDUCATOR</span></p>
+<!-- ═════════ ПОРТФОЛИО ═════════ -->
+<section class="pf" id="portfolio" aria-labelledby="pfTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv"><i>01</i>Портфолио</p>
+        <h2 id="pfTitle" class="rv">Каждая работа —<br><em>портрет взгляда</em></h2>
+      </div>
+      <div class="sec-side rv" style="--d:.1s">
+        <p>Реальные фото и видео из портфолио мастера. Нажмите на кадр, чтобы рассмотреть детали: направление, изгиб и&nbsp;плотность ресниц.</p>
+        <a class="link-a" href="/gallery.html">Всё портфолио<span class="cnt" id="pfTotal"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
     </div>
-    
-    <ol><li><small>01</small>Моделирование</li><li><small>02</small>Внимание к комфорту во время процедуры</li><li><small>03</small>Рекомендации по домашнему уходу</li></ol>
+    <div class="pf-filters" id="pfFilters" role="toolbar" aria-label="Фильтр работ" hidden></div>
+    <div class="pf-grid" id="pfGrid" aria-live="polite" aria-busy="true">
+      <span class="pf-sk L"></span><span class="pf-sk s"></span><span class="pf-sk s"></span><span class="pf-sk W"></span>
+    </div>
+    <div class="pf-empty" id="pfEmpty" hidden>
+      <span class="pf-empty-mark" aria-hidden="true">✦</span>
+      <h3>Новые работы скоро появятся здесь</h3>
+      <p>А пока свежие работы мастера можно посмотреть в&nbsp;Instagram.</p>
+      <div class="cta"><a class="bt bt-line" href="https://www.instagram.com/dameli_lashmaker" target="_blank" rel="noopener noreferrer">Instagram мастера<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a><button class="bt bt-gold" type="button" data-book>Записаться онлайн<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <div class="pf-more" id="pfMore" hidden><a class="bt bt-line" href="/gallery.html"><span id="pfMoreTxt">Смотреть всё портфолио</span><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
-</div></section>
+</section>
 
-<section class="visit"><div class="wrap">
-  <div class="head"><div><p class="eyebrow rv">04 / Ваш визит</p><h2 class="rv">Время только <em>для вас</em></h2></div></div>
-  <div class="svc">
-    <div class="sv rv"><span class="n">01</span><h3>Знакомство</h3><p>Обсудим пожелания и подберём длину, изгиб и объём.</p><span class="go" aria-hidden="true">↗</span></div>
-    <div class="sv rv"><span class="n">02</span><h3>Преображение</h3><p>Вы отдыхаете, пока мастер создаёт ваш новый акцент.</p><span class="go" aria-hidden="true">↗</span></div>
-    <div class="sv rv"><span class="n">03</span><h3>Первый взгляд</h3><p>Оценим результат и разберём простые правила ухода.</p><span class="go" aria-hidden="true">↗</span></div>
+<!-- ═════════ ПОДХОД ═════════ -->
+<section class="appr alt" id="approach" aria-labelledby="apTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv"><i>02</i>Индивидуальный подбор</p>
+        <h2 id="apTitle" class="rv">Не больше.<br><em>Точнее.</em></h2>
+      </div>
+      <p class="sec-side rv" style="--d:.1s">Красивое наращивание начинается с вас. Форма глаз, ваши привычки и&nbsp;ощущение себя — основа для создания гармоничного взгляда.</p>
+    </div>
+    <ol class="spec">
+      <li class="rv"><span class="n">01</span><h3>Форма глаз</h3><p>Учитываем разрез и посадку глаз, расстояние между ними и состояние натуральных ресниц.</p></li>
+      <li class="rv" style="--d:.08s"><span class="n">02</span><h3>Эффект</h3><p>От естественного акцента до выразительного взгляда: эффект подбирается под черты лица и ваш ритм жизни.</p></li>
+      <li class="rv" style="--d:.16s"><span class="n">03</span><h3>Изгиб и длина</h3><p>Изгиб и длина подбираются так, чтобы взгляд стал открытым, а ресницы выглядели гармонично.</p></li>
+      <li class="rv" style="--d:.24s"><span class="n">04</span><h3>Объём</h3><p>Классика или объём — LED наращивание любого объёма с аккуратной работой над каждой ресничкой.</p></li>
+    </ol>
+    <div class="appr-foot rv">
+      <p>Длину, изгиб и насыщенность обсуждаем до начала процедуры — <em>результат никогда не бывает случайным.</em></p>
+      <button class="link-a" type="button" data-book data-svc="Консультация">Записаться на консультацию<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section class="faq" id="faq"><div class="wrap fgrid">
-  <div class="fl rv"><p class="eyebrow">05 / Полезно знать</p><h2>Остались <em>вопросы?</em></h2><p class="lead">Всё важное перед первым визитом.</p></div>
-  <div class="fa rv" id="fa" style="--d:.1s">
-    <div class="q c"><button aria-expanded="false">Как выбрать длину и объём?<i>+</i></button><div class="b"><p>На консультации мастер учтёт форму глаз, состояние натуральных ресниц и ваши пожелания. Вместе выберете гармоничный вариант.</p></div></div>
-    <div class="q c"><button aria-expanded="false">Как подготовиться к процедуре?<i>+</i></button><div class="b"><p>Приходите без макияжа глаз. Если носите контактные линзы или у вас чувствительные глаза, заранее сообщите об этом мастеру.</p></div></div>
-    <div class="q c"><button aria-expanded="false">Как ухаживать за ресницами?<i>+</i></button><div class="b"><p>Бережно очищайте ресницы, не трите глаза и не снимайте наращивание самостоятельно. Подробные рекомендации даст мастер.</p></div></div>
+<!-- ═════════ УСЛУГИ И ЦЕНЫ ═════════ -->
+<section class="svc" id="services" aria-labelledby="svTitle">
+  <div class="wrap svc-grid">
+    <div class="svc-l">
+      <p class="eyebrow rv"><i>03</i>Услуги и цены</p>
+      <h2 id="svTitle" class="rv">Ваш идеальный <em>акцент</em></h2>
+      <p class="lead rv">LED наращивание любого объёма — от лёгкой классики до выразительного объёма — и аккуратное снятие наращивания, сделанного другим мастером.</p>
+      <div class="note rv"><span class="note-k">Предоплата</span><p>Для записи на наращивание вносится предоплата 5&nbsp;000&nbsp;₸ через Kaspi — выбранное время сразу закрепляется за вами.</p></div>
+    </div>
+    <div class="svc-r rv" style="--d:.1s">
+      <div class="th"><span>Процедура</span><span>Стоимость</span></div>
+      <div id="rows"></div>
+      <div class="svc-cons">
+        <p><b>Не знаете, что выбрать?</b>Мастер подберёт эффект на консультации.</p>
+        <button class="bt bt-line" type="button" data-book data-svc="Консультация">Консультация<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section class="book" id="booking"><div class="wrap">
-  <p class="eyebrow rv">Ваш новый ритуал красоты</p><h2 class="rv">Позвольте взгляду <em>говорить</em></h2>
-  <p class="lead rv">Выберите время для себя. Об остальном позаботится мастер.</p>
-  <div class="cta rv"><button class="pill gold" data-book>Записаться на процедуру <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="pill ghost-l" data-book="q">Задать вопрос</button></div>
-</div></section>
+<!-- ═════════ МАСТЕР ═════════ -->
+<section class="master alt" id="master" aria-labelledby="msTitle">
+  <div class="wrap ms-grid">
+    <figure class="ms-vis rv">
+      <div class="frame" data-par="0.05"><div class="pi">
+        <picture><source type="image/webp" srcset="img/dameli-portrait.webp"><img src="img/dameli-portrait.jpg" width="596" height="1000" alt="Портрет мастера Dameli Gappar" loading="lazy" decoding="async"></picture>
+      </div></div>
+      <span class="frame-line" aria-hidden="true"></span>
+      <figcaption class="cap"><span>Dameli Gappar</span><span>Алматы</span></figcaption>
+    </figure>
+    <div class="ms-copy">
+      <p class="eyebrow rv"><i>04</i>Ваш мастер</p>
+      <h2 id="msTitle" class="ms-name rv">Dameli <em>Gappar</em></h2>
+      <p class="ms-role rv">Lashmaker · технолог · преподаватель</p>
+      <p class="ms-title rv"><span class="crown" aria-hidden="true">✦</span>Абсолютный чемпион Казахстана по наращиванию ресниц 2026</p>
+      <div class="ms-text rv">
+        <p>Меня зовут Dameli Gappar. Я lashmaker, технолог и преподаватель, и уже 10 лет работаю в индустрии наращивания ресниц.</p>
+        <p>Для меня наращивание ресниц — это искусство, точность, скорость, эстетика и постоянное стремление к совершенству. Я ценю качество, уважаю труд мастера и верю, что настоящему профессионалу всегда есть куда расти.</p>
+      </div>
+      <dl class="stats">
+        <div class="rv"><dt>лет в lash-индустрии</dt><dd data-count="10">10</dd></div>
+        <div class="rv" style="--d:.08s"><dt>чемпионских кубков</dt><dd data-count="13">13</dd></div>
+        <div class="rv" style="--d:.16s"><dt>титула Grand Prix</dt><dd data-count="3">3</dd></div>
+        <div class="rv" style="--d:.24s"><dt>обучений и повышений квалификации</dt><dd data-count="50" data-suffix="+">50+</dd></div>
+      </dl>
+      <ul class="regalia rv">
+        <li>Участница международных чемпионатов QUEEN LASH 2025 и QUEEN LASH 2026</li>
+        <li>Скоростной мастер по наращиванию ресниц</li>
+        <li>Lashmaker-технолог и преподаватель</li>
+      </ul>
+      <blockquote class="ms-quote rv"><p>«Моя цель — не просто создавать красивые ресницы, а повышать стандарты мастерства.»</p><footer>Dameli Gappar</footer></blockquote>
+    </div>
+  </div>
+</section>
 
-<section class="contact-section" id="contacts"><div class="wrap">
-  <div class="contact-heading rv">
-    <p class="eyebrow">06 / Контакты и расположение</p>
-    <h2>Буду рада <em>вашему визиту</em></h2>
-    <p class="lead">Свяжитесь напрямую с мастером или заранее посмотрите, как добраться до студии.</p>
+<!-- ═════════ ВИЗИТ ═════════ -->
+<section class="visit" aria-labelledby="vsTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv"><i>✦</i>Ваш визит</p>
+        <h2 id="vsTitle" class="rv">Время только <em>для вас</em></h2>
+      </div>
+      <p class="sec-side rv" style="--d:.1s">Спокойная атмосфера, внимание к пожеланиям и бережная работа — от первого вопроса до первого взгляда в зеркало.</p>
+    </div>
+    <ol class="steps">
+      <li class="rv"><span class="n">01</span><h3>Знакомство</h3><p>Обсудим пожелания и подберём длину, изгиб и объём.</p></li>
+      <li class="rv" style="--d:.1s"><span class="n">02</span><h3>Преображение</h3><p>Вы отдыхаете, пока мастер создаёт ваш новый акцент.</p></li>
+      <li class="rv" style="--d:.2s"><span class="n">03</span><h3>Первый взгляд</h3><p>Оценим результат и разберём простые правила ухода.</p></li>
+    </ol>
   </div>
-  <div class="contact-layout">
-    <article class="contact-card contact-details rv">
-      <p class="eyebrow">Личная связь</p>
-      <h3 id="contactMaster">Ваш мастер</h3>
-      <p class="contact-greeting" id="contactGreeting"></p>
-      <div class="contact-list" id="contactList"></div>
-      <div class="contact-hours"><span>ЧАСЫ РАБОТЫ</span><b id="contactHours"></b></div>
-    </article>
-    <article class="contact-card location-card rv" style="--d:.12s">
-      <p class="eyebrow">Мы на карте</p>
-      <h3>Как нас найти</h3>
-      <p class="location-address" id="contactAddress"></p>
-      <div class="map-frame" id="mapFrame"><div class="map-placeholder"><span>⌖</span><b>Карта студии</b><small>Нажмите «Открыть в 2ГИС», чтобы увидеть салон на карте и построить маршрут</small></div></div>
-      <div class="map-actions" id="mapActions"></div>
-      <p class="map-note">Точное расположение и маршрут откроются в 2ГИС.</p>
-    </article>
+</section>
+
+<!-- ═════════ ВОПРОСЫ ═════════ -->
+<section class="faq alt" id="faq" aria-labelledby="fqTitle">
+  <div class="wrap fq-grid">
+    <div class="fq-l">
+      <p class="eyebrow rv"><i>05</i>Полезно знать</p>
+      <h2 id="fqTitle" class="rv">Остались <em>вопросы?</em></h2>
+      <p class="lead rv">Всё важное перед первым визитом. Не нашли ответ — напишите мастеру.</p>
+      <button class="bt bt-line rv" type="button" data-book="q">Задать вопрос<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="fa rv" id="fa" style="--d:.1s">
+      <div class="q c"><button type="button" aria-expanded="false">Как выбрать длину и объём?<i>+</i></button><div class="b"><p>На консультации мастер учтёт форму глаз, состояние натуральных ресниц и ваши пожелания. Вместе выберете гармоничный вариант.</p></div></div>
+      <div class="q c"><button type="button" aria-expanded="false">Как подготовиться к процедуре?<i>+</i></button><div class="b"><p>Приходите без макияжа глаз. Если носите контактные линзы или у вас чувствительные глаза, заранее сообщите об этом мастеру.</p></div></div>
+      <div class="q c"><button type="button" aria-expanded="false">Нужна ли предоплата?<i>+</i></button><div class="b"><p>Для LED наращивания — да: 5&nbsp;000&nbsp;₸ через Kaspi. Пока вы оплачиваете, выбранное время закреплено за вами. Предоплата не возвращается, если запись отменена менее чем за сутки до визита.</p></div></div>
+      <div class="q c"><button type="button" aria-expanded="false">Как перенести или отменить запись?<i>+</i></button><div class="b"><p>После записи в меню сайта появится пункт «Моя запись»: там можно перенести визит на другое свободное время или отменить его. Мастер сразу получит уведомление.</p></div></div>
+      <div class="q c"><button type="button" aria-expanded="false">Как ухаживать за ресницами?<i>+</i></button><div class="b"><p>Бережно очищайте ресницы, не трите глаза и не снимайте наращивание самостоятельно. Подробные рекомендации даст мастер.</p></div></div>
+    </div>
   </div>
-</div></section>
+</section>
+
+<!-- ═════════ ЗАПИСЬ ═════════ -->
+<section class="book" id="booking" aria-labelledby="bkTitle">
+  <div class="wrap">
+    <p class="eyebrow rv">Ваш новый ритуал красоты</p>
+    <h2 id="bkTitle" class="rv">Позвольте взгляду <em>говорить</em></h2>
+    <p class="lead rv">Выберите время для себя. Об остальном позаботится мастер.</p>
+    <ol class="bk-steps rv">
+      <li><span>01</span>Выберите свободное окошко</li>
+      <li><span>02</span>Оставьте имя и телефон</li>
+      <li><span>03</span>Подтвердите запись предоплатой Kaspi</li>
+    </ol>
+    <div class="cta rv">
+      <button class="bt bt-gold bt-lg" type="button" data-book>Записаться онлайн<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <a class="bt bt-line bt-lg" href="https://wa.me/77713665888?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BD%D0%B0%D1%80%D0%B0%D1%89%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D1%80%D0%B5%D1%81%D0%BD%D0%B8%D1%86." target="_blank" rel="noopener noreferrer"><svg class="wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/><path d="M8.8 8.4c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .6.5l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.4.7 1.3 1.7 2.4 2.2.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.2.4.4 0 .5-.2 1.2-.7 1.5-.6.4-1.5.6-2.8.1-2.2-.9-3.7-2.9-4.2-3.9-.5-1-.6-2.2-.4-3.6Z"/></svg>Написать в WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ КОНТАКТЫ ═════════ -->
+<section class="contact" id="contacts" aria-labelledby="ctTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv"><i>06</i>Контакты</p>
+        <h2 id="ctTitle" class="rv">Буду рада <em>вашему визиту</em></h2>
+      </div>
+      <p class="sec-side rv" style="--d:.1s">Свяжитесь с мастером напрямую или заранее посмотрите, как добраться до студии.</p>
+    </div>
+    <div class="ct-grid">
+      <div class="ct-loc rv">
+        <p class="note-k">Студия</p>
+        <h3 class="ct-city">Алматы</h3>
+        <p class="ct-addr" id="contactAddress"></p>
+        <div class="ct-hours"><span>Часы работы</span><b id="contactHours"></b></div>
+        <div class="map-frame" id="mapFrame"><div class="map-placeholder"></div></div>
+        <div class="map-actions" id="mapActions"></div>
+      </div>
+      <div class="ct-card rv" style="--d:.1s">
+        <p class="note-k">Личная связь</p>
+        <h3 id="contactMaster">Ваш мастер</h3>
+        <p class="ct-greet" id="contactGreeting"></p>
+        <div class="contact-list" id="contactList"></div>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 
-<footer>
-  <p class="word" aria-hidden="true">Dameli</p>
-  <div class="wrap fr"><div><b>DAMELI GAPPAR</b><small>Эстетика вашего взгляда · Алматы</small></div><p class="eyebrow">НАРАЩИВАНИЕ РЕСНИЦ</p><button id="up">Наверх ↑</button></div>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-cta">
+        <p>Готовы подчеркнуть свой взгляд?</p>
+        <button class="bt bt-gold" type="button" data-book>Записаться онлайн<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <nav class="foot-nav" aria-label="Разделы сайта">
+        <a href="#portfolio">Портфолио</a><a href="#approach">Подход</a><a href="#services">Услуги и цены</a><a href="#master">Мастер</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
+      </nav>
+      <div class="foot-ct">
+        <a href="tel:+77713665888">+7 771 366 58 88</a>
+        <a href="https://wa.me/77713665888" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="https://www.instagram.com/dameli_lashmaker" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </div>
+    </div>
+    <p class="word" aria-hidden="true">Dameli Gappar</p>
+    <div class="foot-bot"><span>© <span id="yr">2026</span> DAMELI GAPPAR · Наращивание ресниц в Алматы</span><button id="up" type="button">Наверх ↑</button></div>
+  </div>
 </footer>
 
-<div class="bar" id="bar"><span>DAMELI GAPPAR</span><button class="pill gold" data-book>Записаться</button></div>
+<div class="bar" id="bar"><span><b>Онлайн-запись</b>свободные окошки</span><a class="bar-wa" href="https://wa.me/77713665888" target="_blank" rel="noopener noreferrer" aria-label="Написать мастеру в WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg></a><button class="bt bt-gold" type="button" data-book>Записаться</button></div>
+
+<div class="pf-cursor" id="pfCursor" aria-hidden="true"><span>Смотреть</span></div>
+
+<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Просмотр портфолио"><div class="v-top"><button id="vClose" class="v-close" type="button">Закрыть</button><span id="vCount" class="v-count"></span><button class="v-book" id="vBook" type="button" data-book data-note="Понравилась работа из портфолио">Хочу так же</button></div><div id="vStrip" class="v-strip"></div><div id="vCap" class="v-cap"></div></div>
 
 <div class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="bx">
@@ -205,8 +325,9 @@
 </div>
 
 <script src="js/site-config.js" defer></script>
-<script src="js/contacts.js" defer></script>
-<script src="js/main.js?v=17" defer></script>
-<script src="js/hero.js?v=17" defer></script>
+<script src="js/contacts.js?v=2" defer></script>
+<script src="js/viewer.js?v=18" defer></script>
+<script src="js/main.js?v=18" defer></script>
+<script src="js/lux.js?v=5" defer></script>
 </body>
 </html>

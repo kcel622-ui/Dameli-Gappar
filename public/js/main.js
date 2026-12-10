@@ -1,24 +1,24 @@
 (function(){
 "use strict";
-// Фото из макета: img/hero.jpg (670×760) и img/master.jpg (500×548).
-var IMG={hero:"img/hero-v2.jpg",master:"img/master.jpg"};
-var S=[["LED наращивание (любой объём)","20 000"],["Чужое снятие ресниц","2000"]];
+// Услуги: [название (как в api/_config.js), цена, короткое описание для прайса]
+var S=[["LED наращивание (любой объём)","20 000","Классика или объём — на ваш выбор. Эффект, изгиб и длина подбираются под форму глаз."],["Чужое снятие ресниц","2 000","Бережное снятие наращивания, сделанного другим мастером."]];
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
-function setImg(id,u){if(u)$(id).style.backgroundImage="url('"+u+"')"}
-setImg("#imgHero",IMG.hero);setImg("#imgMaster",IMG.master);
 // price rows + select
 var rows=$("#rows"),sel=$("select[name=service]");
 S.forEach(function(s,i){
   var b=document.createElement("button");b.className="row";b.type="button";b.dataset.i=i;
-  b.innerHTML="<u></u><span></span><b></b><em></em><i>↗</i>";$("u",b).textContent=("0"+(i+1)).slice(-2);$("span",b).textContent=s[0];$("em",b).innerHTML=s[1]+"<small>₸</small>";rows.appendChild(b);
+  b.innerHTML='<u></u><span><span class="rn"></span><small class="rd"></small></span><b></b><em></em><i aria-hidden="true">↗</i>';$("u",b).textContent=("0"+(i+1)).slice(-2);$(".rn",b).textContent=s[0];$(".rd",b).textContent=s[2]||"";$("em",b).innerHTML=s[1]+"<small>₸</small>";b.setAttribute("aria-label","Записаться: "+s[0]+", "+s[1]+" тенге");rows.appendChild(b);
   var o=document.createElement("option");o.value=s[0];o.textContent=s[0]+" — "+s[1];sel.appendChild(o);
 });
 var o0=document.createElement("option");o0.value="Консультация";o0.textContent="Пока не знаю — нужна консультация";sel.insertBefore(o0,sel.firstChild);
 rows.addEventListener("click",function(e){var r=e.target.closest(".row");if(r)openM("b",S[r.dataset.i][0])});
 // header + nav
 var hd=$("#hd");function sc(){hd.classList.toggle("s",scrollY>20)}addEventListener("scroll",sc,{passive:true});sc();
-$("#bg").addEventListener("click",function(){var o=hd.classList.toggle("open");$("#bg").setAttribute("aria-expanded",String(o));document.body.classList.toggle("menu-open",o);$$(".mo")[0].style.display=o?"":"none"});
-$$("#mn a").forEach(function(a){a.addEventListener("click",function(){hd.classList.remove("open");$("#bg").setAttribute("aria-expanded","false");document.body.classList.remove("menu-open")})});
+function menu(o){hd.classList.toggle("open",o);$("#bg").setAttribute("aria-expanded",String(o));$("#bg").setAttribute("aria-label",o?"Закрыть меню":"Меню");document.body.classList.toggle("menu-open",o)}
+$("#bg").addEventListener("click",function(){menu(!hd.classList.contains("open"))});
+$$("#mn a").forEach(function(a){a.addEventListener("click",function(){menu(false)})});
+addEventListener("keydown",function(e){if(e.key==="Escape"&&hd.classList.contains("open")){menu(false);$("#bg").focus()}});
+addEventListener("resize",function(){if(innerWidth>1080&&hd.classList.contains("open"))menu(false)});
 $("#up").addEventListener("click",function(){scrollTo({top:0,behavior:"smooth"})});
 // reveal
 var io="IntersectionObserver"in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12,rootMargin:"0px 0px -6% 0px"}):null;
@@ -38,7 +38,7 @@ function openM(m,svc){
   md.classList.add("on");document.body.style.overflow="hidden";if(innerWidth>820&&!r)setTimeout(function(){$("input[name=name]").focus()},350);
 }
 function closeM(){md.classList.remove("on");document.body.style.overflow="";if(last&&last.focus)last.focus()}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-book]");if(t){e.preventDefault();hd.classList.remove("open");openM(t.dataset.book||"b")}});
+document.addEventListener("click",function(e){var t=e.target.closest("[data-book]");if(t){e.preventDefault();menu(false);openM(t.dataset.book||"b",t.dataset.svc);if(t.dataset.note)$("#msg").value=t.dataset.note}});
 $("#mx").onclick=$("#oc").onclick=closeM;md.addEventListener("click",function(e){if(e.target===md)closeM()});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&md.classList.contains("on"))closeM()});
 var ph=$("input[name=phone]");
@@ -137,7 +137,7 @@ function cancelBk(m){
   }
   return attempt(1);
 }
-$("#myLink").addEventListener("click",function(e){e.preventDefault();hd.classList.remove("open");openMg()});
+$("#myLink").addEventListener("click",function(e){e.preventDefault();menu(false);openMg()});
 $("#cx").onclick=openMg;$("#mgc").onclick=closeM;
 // Заявки отправляются в serverless-функцию /api/booking (см. api/booking.js); если сервер недоступен — сохраняются в браузере.
 function save(rec){

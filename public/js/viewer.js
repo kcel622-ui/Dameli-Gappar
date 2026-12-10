@@ -19,7 +19,8 @@ function applyZoom(){var im=slide(cur)&&slide(cur).querySelector('img');if(!im)r
 function clampPan(){var w=strip.clientWidth,h=strip.clientHeight,mx=Math.max(0,(z.s-1)*w/2),my=Math.max(0,(z.s-1)*h/2);z.x=Math.max(-mx,Math.min(mx,z.x));z.y=Math.max(-my,Math.min(my,z.y))}
 function show(i){cur=i;ensure(i);vcount.textContent=(i+1)+' из '+items.length;
  var c=capOf(items[i]);vcap.innerHTML=(c.kicker?'<span class="v-kick">'+esc(c.kicker)+'</span>':'')+(c.title?'<b>'+esc(c.title)+'</b>':'')+(c.text?'<p>'+esc(c.text)+'</p>':'');vcap.hidden=!(c.kicker||c.title||c.text);
- var vs=strip.querySelectorAll('video');for(var k=0;k<vs.length;k++)if(vs[k].parentNode!==slide(i))vs[k].pause()}
+ var vs=strip.querySelectorAll('video');for(var k=0;k<vs.length;k++)if(vs[k].parentNode!==slide(i))vs[k].pause();
+ try{vw.dispatchEvent(new CustomEvent('dg:show',{detail:{i:i,item:items[i]}}))}catch(e){}}
 function onScroll(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;var w=strip.clientWidth;if(!w)return;var i=Math.round(strip.scrollLeft/w);if(i!==cur&&i>=0&&i<items.length){resetZoom();show(i)}})}
 function openViewer(list,i,from){items=list||[];if(!items.length)return;lastFocus=from||document.activeElement;strip.innerHTML='';
  items.forEach(function(){var d=document.createElement('div');d.className='v-slide';strip.appendChild(d)});
@@ -57,5 +58,5 @@ strip.addEventListener('touchend',function(e){
  t0=null;
 },{passive:true});
 strip.addEventListener('dblclick',function(e){var im=slide(cur)&&slide(cur).querySelector('img');if(!im)return;if(z.s>1)resetZoom();else{z.s=2.5;z.x=(strip.clientWidth/2-e.clientX)*1.5;z.y=(strip.clientHeight/2-e.clientY)*1.5;clampPan();applyZoom()}});
-window.DG={plain:plain,thumb:thumb,full:full,esc:esc,open:openViewer};
+window.DG={plain:plain,thumb:thumb,full:full,esc:esc,tr:tr,open:openViewer,close:function(){closeViewer(false)}};
 })();

@@ -10,10 +10,28 @@ function cloudAuth() {
 function validAsset(publicId, type) {
   return typeof publicId === 'string' && publicId.length <= 240 && new RegExp('^' + FOLDER + '/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$').test(publicId) && (type === 'image' || type === 'video'); // без «..», пробелов и спецсимволов
 }
+// Копия сайта без своего хранилища (например, тестовый проект) может только ПОКАЗЫВАТЬ портфолио основного сайта:
+// GALLERY_SOURCE_URL=https://dameligappar.kz/api/gallery. Загрузка, правка и удаление при этом недоступны.
+const CLD_URL = /^https:\/\/res\.cloudinary\.com\/[A-Za-z0-9_-]+\/(image|video)\/upload\//;
+async function mirror(src) {
+  const r = await fetch(src, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  const j = await r.json();
+  if (!r.ok || !j || !Array.isArray(j.items)) throw new Error('gallery_mirror_failed');
+  const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+  return j.items.filter((x) => x && typeof x.url === 'string' && CLD_URL.test(x.url) && (x.type === 'image' || x.type === 'video')).slice(0, 300)
+    .map((x) => ({ url: x.url, type: x.type, format: str(x.format, 10), createdAt: str(x.createdAt, 40), publicId: str(x.publicId, 240), title: str(x.title, 100), description: str(x.description, 500), label: str(x.label, 80), metadataSet: x.metadataSet === true }));
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  if (!configured()) return res.status(503).json({ ok: false, error: 'gallery_storage_not_configured' });
+  if (!configured()) {
+    const src = process.env.GALLERY_SOURCE_URL || '';
+    if (req.method === 'GET' && /^https:\/\/[^/]+\/api\/gallery$/.test(src)) {
+      try { return res.status(200).json({ ok: true, items: await mirror(src), mirror: true }); }
+      catch (e) { console.error('[api/gallery] mirror', e.message); return res.status(502).json({ ok: false, error: 'gallery_service_unavailable' }); }
+    }
+    return res.status(503).json({ ok: false, error: 'gallery_storage_not_configured' });
+  }
   const cloud = process.env.CLOUDINARY_CLOUD_NAME;
   try {
     if (req.method === 'GET') {

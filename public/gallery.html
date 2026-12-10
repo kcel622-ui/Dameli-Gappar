@@ -1,39 +1,113 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="dark">
 <head>
-<script src="js/theme.js?v=17"></script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Заслуги и профессиональные достижения мастера DAMELI GAPPAR — награды, признание и памятные моменты.">
-<meta name="theme-color" content="#f5efe8"><title>Портфолио — DAMELI GAPPAR, наращивание ресниц в Алматы</title><link rel="canonical" href="https://dameligappar.kz/gallery">
+<script src="js/lux-theme.js?v=1"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b09">
+<title>Портфолио — DAMELI GAPPAR, наращивание ресниц в Алматы</title>
+<meta name="description" content="Портфолио мастера Dameli Gappar: работы по наращиванию ресниц, награды и моменты профессионального пути. Алматы.">
+<link rel="canonical" href="https://dameligappar.kz/gallery">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=17">
-<link rel="stylesheet" href="css/gallery.css?v=17">
-</head><body class="gallery-page">
-<header id="hd"><div class="wrap nav">
-  <a class="logo" href="/" aria-label="DAMELI GAPPAR, на главную"><i>D</i><span>DAMELI GAPPAR</span></a>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="css/lux.css?v=5">
+<link rel="stylesheet" href="css/lux-gallery.css?v=1">
+</head>
+<body class="lux g-page">
+<a class="skip" href="#galleryGrid">Перейти к работам</a>
+
+<header id="hd" class="s"><div class="wrap nav">
+  <a class="logo" href="/" aria-label="DAMELI GAPPAR, на главную"><b>Dameli Gappar</b><small>lash atelier</small></a>
   <nav class="links" id="mn" aria-label="Разделы">
-    <a href="/#services">Услуги и цены</a><a href="/#master">Мастер</a><a href="/gallery.html" aria-current="page">Портфолио</a><a href="/#faq">Вопросы</a><a href="/#contacts">Контакты</a>
-    <a href="/#booking" class="pill mo">Записаться</a>
+    <a href="/#portfolio" aria-current="page"><i>01</i>Портфолио</a><a href="/#approach"><i>02</i>Подход</a><a href="/#services"><i>03</i>Услуги</a><a href="/#master"><i>04</i>Мастер</a><a href="/#faq"><i>05</i>Вопросы</a><a href="/#contacts"><i>06</i>Контакты</a>
+    <a href="/#book" class="bt bt-gold mo">Записаться онлайн<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="menu-foot"><a href="https://wa.me/77713665888" target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/dameli_lashmaker" target="_blank" rel="noopener noreferrer">Instagram</a><a href="tel:+77713665888">+7 771 366 58 88</a></p>
   </nav>
-  <button class="themebtn" id="themeBtn" type="button" aria-label="Сменить тему">☾</button>
-  <a class="pill nav-cta" href="/#booking">Записаться</a>
-  <button class="burger" id="bg" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+  <div class="nav-r">
+    <button class="themebtn" id="themeBtn" type="button" aria-label="Сменить тему"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
+    <a class="bt bt-line nav-cta" href="/#book">Записаться<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <button class="burger" id="bg" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mn"><span></span><span></span></button>
+  </div>
 </div></header>
+
 <main class="gallery-main">
-<section class="gallery-hero"><div class="wrap"><p class="eyebrow">Портфолио</p><h1>Работы и <em>награды</em></h1></div></section>
-<section class="gallery-content"><div id="galleryGrid" class="ph-grid" aria-live="polite"><div class="gallery-loading">Загружаем портфолио…</div></div>
-<p id="galleryCount" class="ph-count"></p>
-<p id="galleryStatus" class="gallery-status" role="status"></p>
-<div class="wrap">
-<section class="upload-card" id="uploadCard"><div class="upload-intro"><p class="eyebrow">Доступ для мастера</p><h2>Дополнить историю достижений</h2><p>Добавляйте новые награды, памятные фотографии и видео. Загрузка доступна только мастеру по ключу администратора.</p></div>
-<div id="uploadLogin" class="upload-login"><label>Ключ администратора<input id="galleryKey" type="password" autocomplete="current-password" placeholder="Ключ доступа"></label><button class="btn f" id="galleryLogin" type="button">Открыть загрузку <i>↗</i></button><p id="uploadError" class="err" role="alert"></p></div>
-<div id="uploadPanel" hidden><p id="galleryAdminHint" class="gallery-admin-hint" hidden>Режим мастера включён: ниже, в разделе «Управление работами», можно изменить подпись и удалить работу.</p><label class="upload-drop" for="mediaFiles"><span class="upload-plus">＋</span><b>Выберите фото или видео</b><small>JPG, PNG, WEBP, MP4, MOV · до 50 МБ на файл</small><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" multiple></label><div id="selectedFiles" class="selected-files"></div><button class="btn f" id="uploadButton" type="button" disabled>Загрузить в портфолио <i>↗</i></button><p id="uploadStatus" class="upload-status" role="status"></p><h3 class="admin-title">Управление работами</h3><div id="adminList" class="admin-list"></div></div>
-</section></div></section></main>
-<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Просмотр портфолио"><div class="v-top"><button id="vClose" class="v-close" type="button">Закрыть</button><span id="vCount" class="v-count"></span></div><div id="vStrip" class="v-strip"></div><div id="vCap" class="v-cap"></div></div>
-<footer>
-  <p class="word" aria-hidden="true">Dameli</p>
-  <div class="wrap fr"><div><b>DAMELI GAPPAR</b><small>Эстетика вашего взгляда · Алматы</small></div><p class="eyebrow">НАРАЩИВАНИЕ РЕСНИЦ</p><a href="/">На главную ↑</a></div>
+  <section class="g-hero" aria-labelledby="gTitle">
+    <div class="wrap">
+      <a class="g-back" href="/#portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>На главную</a>
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow ld" style="--ld:.1s"><i>01</i>Портфолио</p>
+          <h1 id="gTitle" class="g-title"><span class="l"><span class="ld-up" style="--ld:.2s">Работы</span></span><span class="l"><span class="ld-up" style="--ld:.32s">и <em>награды</em></span></span></h1>
+        </div>
+        <div class="sec-side ld" style="--ld:.5s">
+          <p>Фото и видео из личного портфолио мастера. Нажмите на кадр, чтобы рассмотреть детали.</p>
+          <p class="g-count" id="galleryCount"></p>
+        </div>
+      </div>
+      <div class="pf-filters" id="gFilters" role="toolbar" aria-label="Фильтр работ" hidden></div>
+    </div>
+  </section>
+
+  <section class="gallery-content" aria-label="Работы">
+    <div class="wrap">
+      <div id="galleryGrid" class="ph-grid" aria-live="polite" aria-busy="true"><span class="ph-sk"></span><span class="ph-sk t"></span><span class="ph-sk"></span><span class="ph-sk t"></span></div>
+      <p id="galleryStatus" class="gallery-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="g-cta" aria-labelledby="gcTitle">
+    <div class="wrap">
+      <p class="eyebrow">Онлайн-запись</p>
+      <h2 id="gcTitle">Понравилась работа? <em>Подберём ваш эффект</em></h2>
+      <div class="cta"><a class="bt bt-gold bt-lg" href="/#book">Записаться онлайн<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt bt-line bt-lg" href="https://wa.me/77713665888" target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="upload-card" id="uploadCard" aria-labelledby="upTitle">
+      <div class="upload-intro"><p class="note-k">Доступ для мастера</p><h2 id="upTitle">Дополнить портфолио</h2><p>Добавляйте новые работы, награды, фото и видео. Загрузка доступна только мастеру по ключу администратора.</p></div>
+      <div id="uploadLogin" class="upload-login"><label>Ключ администратора<input id="galleryKey" type="password" autocomplete="current-password" placeholder="Ключ доступа"></label><button class="btn f" id="galleryLogin" type="button">Открыть загрузку <i>↗</i></button><p id="uploadError" class="err" role="alert"></p></div>
+      <div id="uploadPanel" hidden>
+        <p id="galleryAdminHint" class="gallery-admin-hint" hidden>Режим мастера включён: ниже, в разделе «Управление работами», можно изменить подпись и удалить работу. Короткая надпись (например «Классика», «2D», «Мокрый эффект») становится фильтром на сайте.</p>
+        <label class="upload-drop" for="mediaFiles"><span class="upload-plus">＋</span><b>Выберите фото или видео</b><small>JPG, PNG, WEBP, MP4, MOV · до 50 МБ на файл</small><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" multiple></label>
+        <div id="selectedFiles" class="selected-files"></div>
+        <button class="btn f" id="uploadButton" type="button" disabled>Загрузить в портфолио <i>↗</i></button>
+        <p id="uploadStatus" class="upload-status" role="status"></p>
+        <h3 class="admin-title">Управление работами</h3>
+        <div id="adminList" class="admin-list"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-cta">
+        <p>Готовы подчеркнуть свой взгляд?</p>
+        <a class="bt bt-gold" href="/#book">Записаться онлайн<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <nav class="foot-nav" aria-label="Разделы сайта">
+        <a href="/#portfolio">Портфолио</a><a href="/#approach">Подход</a><a href="/#services">Услуги и цены</a><a href="/#master">Мастер</a><a href="/#faq">Вопросы</a><a href="/#contacts">Контакты</a>
+      </nav>
+      <div class="foot-ct">
+        <a href="tel:+77713665888">+7 771 366 58 88</a>
+        <a href="https://wa.me/77713665888" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="https://www.instagram.com/dameli_lashmaker" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </div>
+    </div>
+    <p class="word" aria-hidden="true">Dameli Gappar</p>
+    <div class="foot-bot"><span>© <span id="yr">2026</span> DAMELI GAPPAR · Наращивание ресниц в Алматы</span><a href="/">На главную ↑</a></div>
+  </div>
 </footer>
-<script src="js/viewer.js?v=17" defer></script><script src="js/gallery.js?v=17" defer></script></body></html>
+
+<div class="bar" id="bar"><span><b>Онлайн-запись</b>свободные окошки</span><a class="bar-wa" href="https://wa.me/77713665888" target="_blank" rel="noopener noreferrer" aria-label="Написать мастеру в WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg></a><a class="bt bt-gold" href="/#book">Записаться</a></div>
+
+<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Просмотр портфолио"><div class="v-top"><button id="vClose" class="v-close" type="button">Закрыть</button><span id="vCount" class="v-count"></span><a class="v-book" id="vBook" href="/#book">Хочу так же</a></div><div id="vStrip" class="v-strip"></div><div id="vCap" class="v-cap"></div></div>
+
+<script src="js/viewer.js?v=18" defer></script>
+<script src="js/gallery.js?v=18" defer></script>
+</body>
+</html>
